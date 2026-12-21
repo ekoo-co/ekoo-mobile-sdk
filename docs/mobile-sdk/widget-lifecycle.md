@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Map the web widget behavior onto native mobile lifecycle events without leaking web implementation details into iOS or Android.
+How the widget follows the life of the screen and of the app on iOS and Android.
 
 ## Lifecycle States
 
@@ -93,8 +93,8 @@ Primary hooks:
 
 ## Pages
 
-Like the web widget 4.0.0, the widgets of one screen form a page: one session id, `printed` and `seen` once per product, one `exit` sent with the first resolved widget (or the last one gone), and `isList` once two resolved widgets were shown together or `listPage` is set. One widget plays at a time across the app.
+The widgets of one screen form a page: one session id, `printed` and `seen` once per product, one `exit` sent with the first resolved widget (or the last one gone), and `isList` once two resolved widgets were shown together or `listPage` is set. One widget plays at a time across the app.
 
 The page is the screen's `ViewModelStoreOwner` on Android (navigation entry, activity or fragment) and its view controller on iOS (the child of a navigation, tab or split controller).
 
-Scrolling never leaves the page: a widget scrolled away keeps playing. Android pins a widget on screen or listened to in its lazy list (`LocalPinnableContainer`), so leaving the composition while pinned means its list was replaced in place.
+Scrolling never leaves the page: a widget scrolled away keeps playing.

@@ -1,5 +1,5 @@
-# At the root of the repository: CocoaPods reads a pod's spec there when the app takes it from Git, see
-# docs/mobile-sdk/distribution.md. The demos take this same spec from their checkout (`:path`).
+# At the root of the repository: CocoaPods reads a pod's spec there when the app takes it from Git.
+# The demos take this same spec from their checkout (`:path`).
 Pod::Spec.new do |s|
   s.name             = 'EkooSDK'
   s.version          = '0.4.1'

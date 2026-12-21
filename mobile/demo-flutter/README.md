@@ -45,9 +45,6 @@ Then run:
 flutter run
 ```
 
-> Note: The `ios/Runner/GeneratedPluginRegistrant.swift` placeholder is
-> overwritten automatically by the Flutter build system on first build.
-
 ## What the demo shows
 
 - Calls `EkooSdkPlatform.instance.configure(baseUrl:, websiteId:)` on startup.

@@ -1,13 +1,13 @@
 # iOS Quickstart
 
-Ce guide documente l'integration iOS actuelle du SDK dans le repo unique [ekoo-mobile-sdk](../..).
+Ce guide decrit l'integration du SDK iOS dans une app SwiftUI.
 
-## Etat Actuel
+## Presentation
 
 - Le repo expose un `Swift Package` a la racine via [Package.swift](../../Package.swift).
 - L'implementation Swift du SDK vit dans [mobile/ios-sdk](../../mobile/ios-sdk).
 - Une app de demonstration existe dans [mobile/demo-ios](../../mobile/demo-ios).
-- Le package charge le produit, resout le widget, lit l'audio nativement via `AVPlayer`, et envoie les stats natives `played-*`.
+- Le SDK charge le produit et son avis audio, affiche le widget, lit l'audio nativement et envoie les statistiques.
 
 ## Prerequis
 
@@ -20,17 +20,15 @@ Reference package:
 
 ## 1. Ajouter Le Package
 
-Le repo racine est maintenant directement consommable par `Swift Package Manager`.
-
 Depuis Xcode : `File` > `Add Package Dependencies...`, puis l'URL `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, a partir de la version `0.4.1`.
 
 Pour developper sur le SDK lui-meme : `Add Local...` et le dossier du depot clone.
 
 Le produit a importer est `EkooSDK`.
 
-## 1.b App De Demo
+## 2. App De Demo
 
-Le point d'entree interne le plus simple est le projet Xcode:
+L'app de demonstration montre une integration complete :
 - [EkooDemoIOS.xcodeproj](../../mobile/demo-ios/EkooDemoIOS.xcodeproj)
 
 Sources principales:
@@ -43,7 +41,7 @@ Cette app:
 - permet de saisir `baseUrl`, `websiteId`, `productId`, `locale`, `variant`
 - affiche les evenements emis par le SDK
 
-## 2. Configurer Le SDK
+## 3. Configurer Le SDK
 
 Reference:
 - [EkooSDK.swift](../../mobile/ios-sdk/Sources/EkooSDK/EkooSDK.swift)
@@ -78,7 +76,7 @@ Champs optionnels:
 
 Rappeler `configure` change d'environnement pour les widgets chargés ensuite : pour tout basculer (un choix Production / Préproduction dans l'app), réafficher les widgets de l'écran.
 
-## 3. Rendre Le Widget En SwiftUI
+## 4. Rendre Le Widget En SwiftUI
 
 Reference:
 - [EkooWidgetView.swift](../../mobile/ios-sdk/Sources/EkooSDK/EkooWidgetView.swift)
@@ -108,33 +106,14 @@ struct ProductView: View {
 }
 ```
 
-Options actuellement exposees:
+Options :
 - `reviewId`
 - `autoplay`
 - `showTranscript`
 - `alwaysOpen`
 - `listPage` : l'ecran est une liste de produits (comme `is-a-list-page` sur le web). Plusieurs widgets sur un meme ecran en font une liste de toute facon, mais seulement une fois le deuxieme charge : avec `listPage`, les stats du premier widget sont deja marquees `isList`
 
-Plusieurs widgets sur un ecran comptent comme une seule page, comme le widget web 4.0.0 : une session, `printed` et `seen` une fois par produit, un seul `exit`. Un seul widget joue a la fois dans l'app.
-
-## 4. Flux Supporte Aujourd'hui
-
-Le SDK iOS actuel fait deja:
-- configuration globale du SDK
-- chargement produit via `URLSession`
-- resolution review/variation
-- rendu SwiftUI minimal
-- lecture audio native via `AVPlayer`
-- emission d'evenements widget
-- envoi stats `printed`, `seen`, `played-0`, `played-3-seconds`, `played-25`, `played-50`, `played-75`, `played-100`, `exit`
-
-References:
-- [ProductService.swift](../../mobile/ios-sdk/Sources/EkooSDK/ProductService.swift)
-- [WidgetResolver.swift](../../mobile/ios-sdk/Sources/EkooSDK/WidgetResolver.swift)
-- [WidgetViewModel.swift](../../mobile/ios-sdk/Sources/EkooSDK/WidgetViewModel.swift)
-- [StatsService.swift](../../mobile/ios-sdk/Sources/EkooSDK/StatsService.swift)
-- [WidgetStatsTracker.swift](../../mobile/ios-sdk/Sources/EkooSDK/WidgetStatsTracker.swift)
-- [AVFoundationAudioPlayer.swift](../../mobile/ios-sdk/Sources/EkooSDK/AVFoundationAudioPlayer.swift)
+Plusieurs widgets sur un ecran comptent comme une seule page: une session, `printed` et `seen` une fois par produit, un seul `exit`. Un seul widget joue a la fois dans l'app.
 
 ## 5. Evenements Publics
 
@@ -172,11 +151,7 @@ Erreurs notables:
 Reference:
 - [Errors.swift](../../mobile/ios-sdk/Sources/EkooSDK/Errors.swift)
 
-## 7. Limitations Actuelles
-
-- l'API publique peut encore bouger tant que le SDK est en 0.x : les changements sont listes dans le [CHANGELOG](../../CHANGELOG.md)
-
-## 8. Verification
+## 7. Verification
 
 Commande utile:
 

@@ -105,7 +105,7 @@ EkooWidget(
 )
 ```
 
-Only this facade is public (Kotlin explicit API mode): `EkooSdk` (`configure`, `requireConfiguration`), `EkooEnvironment`, `EkooSdkConfiguration`, `EkooWidgetVersion`, `EkooLog*`, `EkooWidget`, `EkooStickyWidget`, `EkooWidgetOptions`, `EkooWidgetEvent*`, `EkooPlayedMilestone`, `EkooPublicReview*` and `EkooSdkError`. Everything else is internal and can change in any release. iOS exposes the same facade (`EkooSDK.configuration()` for `requireConfiguration`, `EkooWidgetView` for `EkooWidget`).
+The public API is the following (Kotlin explicit API mode): `EkooSdk` (`configure`, `requireConfiguration`), `EkooEnvironment`, `EkooSdkConfiguration`, `EkooWidgetVersion`, `EkooLog*`, `EkooWidget`, `EkooStickyWidget`, `EkooWidgetOptions`, `EkooWidgetEvent*`, `EkooPlayedMilestone`, `EkooPublicReview*` and `EkooSdkError`. iOS exposes the same facade (`EkooSDK.configuration()` for `requireConfiguration`, `EkooWidgetView` for `EkooWidget`).
 
 ## Public Types
 
@@ -151,7 +151,6 @@ The public API must not expose:
 - raw fetch clients
 - raw stats payload builders
 - experiment allocation controls
-- internal player implementation details
 - direct mutable state access
 
 ## Stability Rule

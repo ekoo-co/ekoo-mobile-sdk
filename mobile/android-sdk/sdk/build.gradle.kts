@@ -59,7 +59,7 @@ dependencies {
 	testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
 
-// Maven Central, see docs/mobile-sdk/distribution.md. The coordinates and the POM come from gradle.properties
+// Maven Central. The coordinates and the POM come from gradle.properties
 mavenPublishing {
 	configure(AndroidSingleVariantLibrary(variant = "release", sourcesJar = true, publishJavadocJar = true))
 	// Uploaded, checked by Central, then published by hand there: a version published can never be taken back

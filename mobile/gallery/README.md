@@ -12,7 +12,7 @@ Il sert un produit de démonstration (`demo-product.json`) : l'avis de démo d'E
 - **v4** (`/ws/websites/<id>/products/<produit>`) : la config v4 du produit, modifiée par `+v4-<variante>` (`reel`, `grand`, `ouvert`, `blanc`, `inverse`, `photo`, `sansphoto`, `court`).
 - Options ajoutées au produit avec `+` : `nophoto`, `thomas` (l'autre photo), `hook`, `open`, `mw-280`…
 
-`thomas.jpg` est un visage généré par IA (this-person-does-not-exist.com) : ce n'est pas une vraie personne. Pas d'étoiles : la note est une fonctionnalité appelée à disparaître.
+`thomas.jpg` est un visage fictif.
 
 ## Démo Android
 
@@ -31,4 +31,4 @@ En haut, `v5` / `v4` change de version et les puces affichent une bulle flottant
 SIMCTL_CHILD_EKOO_GALLERY=1 xcrun simctl launch --terminate-running-process booted co.ekoo.demoios
 ```
 
-Mêmes options (`SIMCTL_CHILD_EKOO_PRESETS`, `SIMCTL_CHILD_EKOO_GALLERY_AUTOPLAY`, `SIMCTL_CHILD_EKOO_GALLERY_STICKY`). La galerie iOS n'a pas encore le choix v4.
+Mêmes options (`SIMCTL_CHILD_EKOO_PRESETS`, `SIMCTL_CHILD_EKOO_GALLERY_AUTOPLAY`, `SIMCTL_CHILD_EKOO_GALLERY_STICKY`).

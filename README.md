@@ -18,8 +18,8 @@ Contents:
 - `mobile/demo-android`: Android demo app
 - `mobile/react-native-sdk`, `mobile/demo-react-native`: React Native wrapper and its demo
 - `mobile/flutter-sdk`, `mobile/demo-flutter`: Flutter plugin and its demo
-- `docs/mobile-sdk`: architecture docs, quickstarts, and distribution
+- `docs/mobile-sdk`: public API, widget lifecycle and quickstarts
 
 Distribution:
-- iOS: the repository root exposes [Package.swift](Package.swift) and ships `EkooSDK` through Git tags
-- Android: [mobile/android-sdk/sdk](mobile/android-sdk/sdk) publishes to Maven
+- iOS: Swift Package Manager or CocoaPods, from this repository's release tags
+- Android: Maven Central, `co.ekoo:sdk`

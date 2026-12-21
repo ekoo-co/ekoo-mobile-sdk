@@ -22,14 +22,14 @@ def product(name, base="http://localhost:8789"):
     data = copy.deepcopy(REAL)
     cfg = copy.deepcopy(STARTERS[key][starter])
     review = data["reviews"][0]
-    # Johann's photo; +thomas: a generated face (this-person-does-not-exist.com) and a longer name, for the layouts
+    # Johann's photo; +thomas: a fictitious face and a longer name, for the layouts
     if "nophoto" in flags:
         review["user"]["image_url"] = ""
     elif "thomas" in flags:
         review["user"].update(image_url=f"{base}/thomas.jpg", firstname="Thomas", lastname="Martin")
     else:
         review["user"]["image_url"] = f"{base}/johann.png"
-    # No stars: a feature on its way out (Vincent, 2026-12-18)
+    # No stars
     review["rating"] = 0
     a = cfg.setdefault("appearances", {})
     if "hook" in flags:

@@ -2,11 +2,11 @@
 
 Ce guide documente l'integration du SDK Android dans une app Jetpack Compose.
 
-## Etat Actuel
+## Presentation
 
 - Le SDK Android vit dans [mobile/android-sdk](../../mobile/android-sdk).
 - L'app de demonstration cliente vit dans [mobile/demo-android](../../mobile/demo-android).
-- Le SDK est publie sur Maven Central sous `co.ekoo:sdk` (a partir de 0.4.1).
+- Le SDK est publie sur Maven Central sous `co.ekoo:sdk`.
 
 ## Prerequis
 
@@ -80,14 +80,14 @@ fun ProductScreen(productId: String) {
 }
 ```
 
-Options actuellement exposees:
+Options :
 - `reviewId`
 - `autoplay`
 - `showTranscript`
 - `alwaysOpen`
 - `listPage` : l'ecran est une liste de produits (comme `is-a-list-page` sur le web). Plusieurs widgets sur un meme ecran en font une liste de toute facon, mais seulement une fois le deuxieme charge : avec `listPage`, les stats du premier widget sont deja marquees `isList`
 
-Plusieurs widgets sur un ecran comptent comme une seule page, comme le widget web 4.0.0 : une session, `printed` et `seen` une fois par produit, un seul `exit`. Un seul widget joue a la fois dans l'app.
+Plusieurs widgets sur un ecran comptent comme une seule page: une session, `printed` et `seen` une fois par produit, un seul `exit`. Un seul widget joue a la fois dans l'app.
 
 ## 3. Installation
 
@@ -115,26 +115,9 @@ cd mobile/android-sdk
 ./gradlew :sdk:publishReleasePublicationToMavenLocal --console=plain --stacktrace
 ```
 
-## 4. Flux Supporte Aujourd'hui
+## 4. App De Demo
 
-Le SDK Android actuel fait deja:
-- chargement produit via `/ws/websites/:websiteId/products/:productId`
-- resolution review/variation
-- rendu Compose des widgets 4.0.0 et 5.0.0 (en page et bulle flottante)
-- lecture audio native via `MediaPlayer`
-- emission d'evenements widget
-- envoi des stats `printed`, `seen`, `played-*`, `exit`
-
-References:
-- [ProductService.kt](../../mobile/android-sdk/sdk/src/main/java/co/ekoo/sdk/network/ProductService.kt)
-- [WidgetResolver.kt](../../mobile/android-sdk/sdk/src/main/java/co/ekoo/sdk/ui/WidgetResolver.kt)
-- [WidgetViewModel.kt](../../mobile/android-sdk/sdk/src/main/java/co/ekoo/sdk/ui/WidgetViewModel.kt)
-- [StatsService.kt](../../mobile/android-sdk/sdk/src/main/java/co/ekoo/sdk/stats/StatsService.kt)
-- [AndroidMediaPlayer.kt](../../mobile/android-sdk/sdk/src/main/java/co/ekoo/sdk/audio/AndroidMediaPlayer.kt)
-
-## 5. App De Demo
-
-L'app de demo est le meilleur point d'entree pour un integrateur interne.
+L'app de demonstration montre une integration complete.
 
 Reference:
 - [MainActivity.kt](../../mobile/demo-android/app/src/main/java/co/ekoo/demo/MainActivity.kt)
@@ -157,7 +140,7 @@ cd mobile/demo-android
 APK genere:
 - [app-debug.apk](../../mobile/demo-android/app/build/outputs/apk/debug/app-debug.apk)
 
-## 6. Evenements A Observer
+## 5. Evenements A Observer
 
 Les callbacks exposes remontent notamment:
 - `VISIBLE`
@@ -173,11 +156,7 @@ Les callbacks exposes remontent notamment:
 Reference:
 - [EkooWidgetModels.kt](../../mobile/android-sdk/sdk/src/main/java/co/ekoo/sdk/model/EkooWidgetModels.kt)
 
-## 7. Limitations Actuelles
-
-- l'API publique peut encore bouger tant que le SDK est en 0.x : les changements sont listes dans le [CHANGELOG](../../CHANGELOG.md)
-
-## 8. Verification
+## 6. Verification
 
 Commandes utiles:
 

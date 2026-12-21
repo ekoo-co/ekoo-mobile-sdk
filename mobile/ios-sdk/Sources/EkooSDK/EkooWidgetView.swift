@@ -151,7 +151,7 @@ struct EkooMissingProductView: View {
 	let productId: String
 	let onEvent: EkooEventHandler?
 
-	static func isMissing(_ productId: String) -> Bool {
+	nonisolated static func isMissing(_ productId: String) -> Bool {
 		productId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 	}
 

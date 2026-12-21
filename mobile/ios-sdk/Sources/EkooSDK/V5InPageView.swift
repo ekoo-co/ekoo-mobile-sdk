@@ -1610,7 +1610,7 @@ struct V5FloatingLayer<Content: View>: UIViewRepresentable {
 	}
 
 	/// The display link's target, weak: the link keeps its target
-	private final class Ticker: NSObject {
+	@MainActor private final class Ticker: NSObject {
 		weak var anchor: Anchor?
 		init(_ anchor: Anchor) { self.anchor = anchor }
 		@objc func tick() { anchor?.place() }

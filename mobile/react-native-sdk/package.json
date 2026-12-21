@@ -1,0 +1,34 @@
+{
+  "name": "@ekoo/react-native-sdk",
+  "version": "0.3.0",
+  "description": "React Native wrapper for the Ekoo mobile SDK",
+  "main": "src/index.tsx",
+  "types": "src/index.tsx",
+  "files": [
+    "src/",
+    "android/",
+    "ios/",
+    "ekoo-react-native-sdk.podspec"
+  ],
+  "scripts": {
+    "typescript": "tsc --noEmit"
+  },
+  "keywords": [
+    "react-native",
+    "ekoo",
+    "audio",
+    "widget"
+  ],
+  "license": "Apache-2.0",
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.72.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-native": "^0.72.0",
+    "react": "^18.0.0",
+    "react-native": "^0.72.0",
+    "typescript": "^5.0.0"
+  }
+}

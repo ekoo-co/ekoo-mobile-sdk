@@ -1,0 +1,17 @@
+name: demo_flutter
+description: Demo app for ekoo_sdk Flutter plugin
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ekoo_sdk:
+    path: ../flutter-sdk
+
+flutter:
+  uses-material-design: true

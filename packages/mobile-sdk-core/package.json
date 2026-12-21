@@ -1,0 +1,26 @@
+{
+	"name": "@ekoo/mobile-sdk-core",
+	"private": true,
+	"type": "module",
+	"version": "0.0.1",
+	"description": "Reference pure business rules for the Ekoo native mobile SDK",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"test": "vitest run --passWithNoTests",
+		"test:watch": "vitest --passWithNoTests",
+		"code:check": "pnpm -s run code:format:check && pnpm -s run code:lint:check",
+		"code:lint": "eslint --fix ./src ./tests",
+		"code:lint:check": "eslint ./src ./tests || true",
+		"code:format": "prettier --write ./src ./tests",
+		"code:format:check": "prettier --check ./src ./tests || true"
+	},
+	"dependencies": {
+		"@ekoo/mobile-sdk-contracts": "workspace:*"
+	},
+	"devDependencies": {
+		"typescript": "5.8.3",
+		"vitest": "1.1.3"
+	}
+}

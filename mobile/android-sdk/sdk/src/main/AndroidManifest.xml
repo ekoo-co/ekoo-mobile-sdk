@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<!-- The widgets load their review and audio, and send their anonymous statistics -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<!-- The statistics not sent yet leave once the network is back -->
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+	<application>
+		<service
+			android:name="co.ekoo.sdk.stats.StatsJobService"
+			android:exported="false"
+			android:permission="android.permission.BIND_JOB_SERVICE" />
+	</application>
+</manifest>

@@ -1,0 +1,26 @@
+{
+	"isList": false,
+	"sessionId": "session_123",
+	"source": "demo.ekoo.co",
+	"href": "https://demo.ekoo.co/products/widget-123",
+	"path": "/products/widget-123",
+	"websiteId": "website_123",
+	"productRef": "product_ref_123",
+	"productId": "prod_internal_123",
+	"audioId": "rev_default_fr",
+	"locale": "fr",
+	"configVariant": "default",
+	"device": "mobile",
+	"audioType": "multi",
+	"ts": 1741600000000,
+	"experimentId": "exp_123",
+	"variationId": "var_a",
+	"stats": {
+		"display": "widget",
+		"type": "printed",
+		"locale": "fr",
+		"reviews": ["rev_default_fr", "rev_en_secondary"],
+		"source": "demo.ekoo.co",
+		"widget": "standalone"
+	}
+}

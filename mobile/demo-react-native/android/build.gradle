@@ -1,0 +1,30 @@
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 26  // The Ekoo SDK needs Android 8
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.1.20"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // The Ekoo wrapper is written with Compose
+        classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")
+    }
+}
+
+// The Ekoo Android SDK, published locally (`./gradlew :sdk:publishToMavenLocal` in mobile/android-sdk)
+allprojects {
+    repositories {
+        mavenLocal()
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"

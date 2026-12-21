@@ -47,8 +47,7 @@ flutter run
 
 ## What the demo shows
 
-- Calls `EkooSdkPlatform.instance.configure(baseUrl:, websiteId:)` on startup.
-- Renders an `EkooWidget` inside a 100 px tall container.
-- Two text fields let you change `productId` (default `demo-product`) and
-  `locale` (default `fr`) — tap **Apply** to reload the widget.
-- The last 5 widget events are displayed below the widget.
+- A product page with Ekoo's demo product: the widget under the product's photo.
+- Settings: the environment, the widget version, autoplay, always open, and the
+  floating bubble; tap **Afficher** to show the widget again with them.
+- The widget events are listed below the settings.

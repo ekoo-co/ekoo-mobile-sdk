@@ -3,14 +3,10 @@
 Repository dedicated to the Ekoo Mobile SDK.
 
 Prerequisites:
-- Node.js 20+
-- pnpm 8.15.9
 - Recent Xcode for iOS
 - JDK 17 + Android SDK for Android
 
 Contents:
-- `packages/mobile-sdk-contracts`: reference contracts and fixtures
-- `packages/mobile-sdk-core`: reference business logic
 - `Package.swift`: root Swift Package entrypoint for iOS
 - `mobile/ios-sdk`: iOS SDK implementation
 - `mobile/android-sdk`: Android SDK + Maven publication

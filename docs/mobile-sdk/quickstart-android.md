@@ -122,13 +122,11 @@ L'app de demonstration montre une integration complete.
 Reference:
 - [MainActivity.kt](../../mobile/demo-android/app/src/main/java/co/ekoo/demo/MainActivity.kt)
 
-Elle permet de:
-- saisir `baseUrl`
-- saisir `websiteId`
-- saisir `productId`, `locale`, `variant`
-- configurer le SDK
-- rendre le widget
-- visualiser les evenements emis
+Elle:
+- configure le SDK au lancement, avec le site et le produit de demonstration d'Ekoo (a remplacer par les votres)
+- onglet `Fiche produit` : `EkooWidget` dans une `LazyColumn`, entre les informations du produit
+- onglet `Bulle` : `EkooStickyWidget`, la bulle flottante au-dessus de la page
+- affiche les evenements du SDK dans Logcat (tag `Ekoo`)
 
 Build local:
 

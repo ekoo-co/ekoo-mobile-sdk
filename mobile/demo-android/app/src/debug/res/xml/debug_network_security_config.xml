@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-	<!-- Debug only: the gallery server on the Mac's local address (over Wi-Fi, without the cable) -->
+	<!-- Debug only: a server on the Mac's local address -->
 	<base-config cleartextTrafficPermitted="true" />
 	<domain-config cleartextTrafficPermitted="true">
 		<domain includeSubdomains="false">localhost</domain>

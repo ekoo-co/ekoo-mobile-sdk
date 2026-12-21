@@ -36,10 +36,10 @@ Sources principales:
 - [ContentView.swift](../../mobile/demo-ios/EkooDemoIOS/ContentView.swift)
 
 Cette app:
-- configure `EkooSDK`
-- rend `EkooWidgetView`
-- permet de saisir `baseUrl`, `websiteId`, `productId`, `locale`, `variant`
-- affiche les evenements emis par le SDK
+- configure `EkooSDK` au lancement, avec le site et le produit de demonstration d'Ekoo (a remplacer par les votres)
+- onglet `Fiche produit` : `EkooWidgetView` dans la page, entre les informations du produit
+- onglet `Bulle` : `EkooStickyWidget`, la bulle flottante au-dessus de la page
+- affiche les evenements du SDK dans la console Xcode
 
 ## 3. Configurer Le SDK
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Build-time overrides (`flutter run --dart-define=EKOO_ENV=local ...`): EKOO_ENV (production | preproduction |
 /// local), EKOO_BASE_URL (the local server), EKOO_WIDGET_VERSION (v4 | v5), EKOO_AUTOPLAY=1, EKOO_ALWAYS_OPEN=1,
-/// EKOO_STICKY=1. The widget is drawn at launch. Local is the gallery mock (port 8789: `adb reverse tcp:8789
+/// EKOO_STICKY=1. The widget is drawn at launch. Local is a server on the Mac (port 8789: `adb reverse tcp:8789
 /// tcp:8789` on Android).
 const _env = String.fromEnvironment('EKOO_ENV', defaultValue: 'production');
 const _baseUrl = String.fromEnvironment('EKOO_BASE_URL', defaultValue: 'http://localhost:8789');

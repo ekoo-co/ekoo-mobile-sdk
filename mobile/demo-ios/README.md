@@ -1,6 +1,6 @@
 # Ekoo Demo iOS
 
-App SwiftUI minimale qui integre le package local du repo [ekoo-mobile-sdk](../..) et importe le produit `EkooSDK`.
+App SwiftUI qui integre le SDK iOS : le package de ce depot, produit `EkooSDK`.
 
 ## Ouvrir
 
@@ -8,10 +8,10 @@ App SwiftUI minimale qui integre le package local du repo [ekoo-mobile-sdk](../.
 
 ## Ce Que Fait La Demo
 
-- configure `EkooSDK`
-- rend `EkooWidgetView`
-- permet de modifier `baseUrl`, `websiteId`, `productId`, `locale`, `variant`
-- affiche les evenements remontes par le SDK
+- configure `EkooSDK` au lancement, avec le site et le produit de demonstration d'Ekoo (a remplacer par les votres, dans `ContentView.swift`)
+- onglet `Fiche produit` : `EkooWidgetView` dans la page
+- onglet `Bulle` : `EkooStickyWidget`, la bulle flottante
+- affiche les evenements du SDK dans la console Xcode
 
 ## Build CLI
 

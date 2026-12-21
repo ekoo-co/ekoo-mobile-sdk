@@ -60,6 +60,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.41.6'
       - run: ./gradlew :sdk:publishToMavenLocal --console=plain
         working-directory: mobile/android-sdk
       - run: npm ci
@@ -79,6 +80,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.41.6'
       - run: pod lib lint EkooSDK.podspec --quick
       - run: npm ci
         working-directory: mobile/demo-react-native

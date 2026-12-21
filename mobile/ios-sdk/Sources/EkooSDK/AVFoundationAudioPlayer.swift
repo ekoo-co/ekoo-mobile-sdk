@@ -50,18 +50,18 @@ private final class AVFoundationAudioPlayer: EkooAudioPlayer {
 				guard let self else { return }
 				switch item.status {
 				case .readyToPlay:
-					guard !isPrepared else { return }
-					let durationMs = await loadPreparedDuration(for: item)
+					guard !self.isPrepared else { return }
+					let durationMs = await self.loadPreparedDuration(for: item)
 					// Released or loading another file meanwhile: this one is no longer its
-					guard item === playerItem, !isPrepared else { return }
-					preparedDurationMs = durationMs
-					isPrepared = true
-					listener?.onReady(durationMs: durationMs)
-					if playWhenReady {
-						startPlayback()
+					guard item === self.playerItem, !self.isPrepared else { return }
+					self.preparedDurationMs = durationMs
+					self.isPrepared = true
+					self.listener?.onReady(durationMs: durationMs)
+					if self.playWhenReady {
+						self.startPlayback()
 					}
 				case .failed:
-					listener?.onError(message: item.error?.localizedDescription ?? "AVPlayer failed to load.")
+					self.listener?.onError(message: item.error?.localizedDescription ?? "AVPlayer failed to load.")
 				default:
 					break
 				}
@@ -72,10 +72,10 @@ private final class AVFoundationAudioPlayer: EkooAudioPlayer {
 		// it paused, not playing with its progress stuck
 		timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] observed, _ in
 			Task { @MainActor [weak self] in
-				guard let self, observed === self.player, isStarted, observed.timeControlStatus == .paused, !isAtEnd else { return }
-				isStarted = false
-				stopProgressUpdates()
-				listener?.onPaused()
+				guard let self, observed === self.player, self.isStarted, observed.timeControlStatus == .paused, !self.isAtEnd else { return }
+				self.isStarted = false
+				self.stopProgressUpdates()
+				self.listener?.onPaused()
 			}
 		}
 
@@ -88,9 +88,9 @@ private final class AVFoundationAudioPlayer: EkooAudioPlayer {
 			let message = (notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error)?.localizedDescription
 			Task { @MainActor [weak self] in
 				guard let self else { return }
-				isStarted = false
-				stopProgressUpdates()
-				listener?.onError(message: message ?? "AVPlayer failed to play to the end.")
+				self.isStarted = false
+				self.stopProgressUpdates()
+				self.listener?.onError(message: message ?? "AVPlayer failed to play to the end.")
 			}
 		}
 
@@ -101,11 +101,11 @@ private final class AVFoundationAudioPlayer: EkooAudioPlayer {
 		) { [weak self] _ in
 			Task { @MainActor [weak self] in
 				guard let self else { return }
-				isStarted = false
-				let durationMs = preparedDurationMs
-				listener?.onProgress(positionMs: durationMs, durationMs: durationMs)
-				stopProgressUpdates()
-				listener?.onCompleted()
+				self.isStarted = false
+				let durationMs = self.preparedDurationMs
+				self.listener?.onProgress(positionMs: durationMs, durationMs: durationMs)
+				self.stopProgressUpdates()
+				self.listener?.onCompleted()
 			}
 		}
 	}
@@ -200,9 +200,9 @@ private final class AVFoundationAudioPlayer: EkooAudioPlayer {
 		) { [weak self] time in
 			Task { @MainActor [weak self] in
 				guard let self else { return }
-				let durationMs = preparedDurationMs
+				let durationMs = self.preparedDurationMs
 				let positionMs = Int64(time.seconds * 1000)
-				listener?.onProgress(positionMs: max(0, positionMs), durationMs: durationMs)
+				self.listener?.onProgress(positionMs: max(0, positionMs), durationMs: durationMs)
 			}
 		}
 	}

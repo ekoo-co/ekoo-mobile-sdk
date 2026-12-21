@@ -269,25 +269,34 @@ private final class HTTPStatsPost: NSObject, URLSessionTaskDelegate, @unchecked 
 }
 
 /// Asks the system for some time to finish when the app goes to the background.
+/// UIKit is used on the main thread: each call is queued there in order, so an end never runs before its begin.
 private final class StatsBackgroundActivity: @unchecked Sendable {
 	#if canImport(UIKit)
-	private let lock = NSLock()
+	/// Read and written on the main thread only
 	private var id = UIBackgroundTaskIdentifier.invalid
 
 	func begin() {
-		let next = UIApplication.shared.beginBackgroundTask(withName: "Ekoo stats") { [weak self] in self?.end() }
-		lock.lock()
-		let previous = id
-		id = next
-		lock.unlock()
-		if previous != .invalid { UIApplication.shared.endBackgroundTask(previous) }
+		DispatchQueue.main.async { [self] in
+			MainActor.assumeIsolated {
+				let next = UIApplication.shared.beginBackgroundTask(withName: "Ekoo stats") { [weak self] in
+					MainActor.assumeIsolated { self?.endNow() }
+				}
+				let previous = id
+				id = next
+				if previous != .invalid { UIApplication.shared.endBackgroundTask(previous) }
+			}
+		}
 	}
 
 	func end() {
-		lock.lock()
+		DispatchQueue.main.async { [self] in
+			MainActor.assumeIsolated { endNow() }
+		}
+	}
+
+	@MainActor private func endNow() {
 		let current = id
 		id = .invalid
-		lock.unlock()
 		if current != .invalid { UIApplication.shared.endBackgroundTask(current) }
 	}
 	#else

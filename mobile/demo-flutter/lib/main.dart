@@ -1,12 +1,10 @@
 import 'package:ekoo_sdk/ekoo_sdk.dart';
 import 'package:flutter/material.dart';
 
-/// Build-time overrides (`flutter run --dart-define=EKOO_ENV=local ...`): EKOO_ENV (production | preproduction |
-/// local), EKOO_BASE_URL (the local server), EKOO_WIDGET_VERSION (v4 | v5), EKOO_AUTOPLAY=1, EKOO_ALWAYS_OPEN=1,
-/// EKOO_STICKY=1. The widget is drawn at launch. Local is a server on the Mac (port 8789: `adb reverse tcp:8789
-/// tcp:8789` on Android).
+/// Build-time overrides (`flutter run --dart-define=EKOO_ENV=preproduction ...`): EKOO_ENV (production |
+/// preproduction), EKOO_WIDGET_VERSION (v4 | v5), EKOO_AUTOPLAY=1, EKOO_ALWAYS_OPEN=1, EKOO_STICKY=1. The widget is
+/// drawn at launch.
 const _env = String.fromEnvironment('EKOO_ENV', defaultValue: 'production');
-const _baseUrl = String.fromEnvironment('EKOO_BASE_URL', defaultValue: 'http://localhost:8789');
 const _version = String.fromEnvironment('EKOO_WIDGET_VERSION', defaultValue: 'v5');
 const _autoplay = String.fromEnvironment('EKOO_AUTOPLAY') == '1';
 const _alwaysOpen = String.fromEnvironment('EKOO_ALWAYS_OPEN') == '1';
@@ -35,17 +33,15 @@ class DemoApp extends StatelessWidget {
 
 enum DemoEnvironment {
   production('Production', 'app.ekoo.co'),
-  preproduction('Préproduction', 'app.ekoo.dev'),
-  local('Local', 'serveur de test');
+  preproduction('Préproduction', 'app.ekoo.dev');
 
   final String label;
   final String host;
   const DemoEnvironment(this.label, this.host);
 
   /// The demo's site and products here
-  ({String websiteId, String productId, String stickyProductId}) get sample => this == local
-      ? (websiteId: 'demo', productId: 'p-avatar+da-vert', stickyProductId: 's-glass')
-      : (websiteId: '393788c2-e083-470d-8bcd-79c08653e687', productId: 'homepage_ekoo_johann', stickyProductId: 'homepage_ekoo_johann');
+  ({String websiteId, String productId, String stickyProductId}) get sample =>
+      (websiteId: '393788c2-e083-470d-8bcd-79c08653e687', productId: 'homepage_ekoo_johann', stickyProductId: 'homepage_ekoo_johann');
 }
 
 class _Shown {
@@ -74,7 +70,6 @@ class _ProductPageState extends State<ProductPage> {
   static final _firstEnvironment =
       DemoEnvironment.values.firstWhere((e) => e.name == _env, orElse: () => DemoEnvironment.production);
   DemoEnvironment _environment0 = _firstEnvironment;
-  final _baseUrl0 = TextEditingController(text: _baseUrl);
   final _websiteId0 = TextEditingController(text: _firstEnvironment.sample.websiteId);
   final _productId0 = TextEditingController(text: _firstEnvironment.sample.productId);
   final _stickyProductId0 = TextEditingController(text: _firstEnvironment.sample.stickyProductId);
@@ -99,7 +94,6 @@ class _ProductPageState extends State<ProductPage> {
       environment: environment == DemoEnvironment.preproduction
           ? EkooEnvironment.preproduction
           : EkooEnvironment.production,
-      baseUrl: environment == DemoEnvironment.local ? _baseUrl0.text.trim() : null,
       websiteId: _websiteId0.text.trim(),
       widgetVersion: _version0,
     );
@@ -152,9 +146,7 @@ class _ProductPageState extends State<ProductPage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: shown.environment == DemoEnvironment.local
-                              ? const Color(0xFF6B7280)
-                              : const Color(0xFFF0A020),
+                          color: const Color(0xFFF0A020),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(shown.environment.label,
@@ -211,8 +203,6 @@ class _ProductPageState extends State<ProductPage> {
                   selected: {_environment0},
                   onSelectionChanged: (s) => _chooseEnvironment(s.first),
                 ),
-                const SizedBox(height: 8),
-                if (_environment0 == DemoEnvironment.local) _Field(_baseUrl0, 'Serveur'),
                 const SizedBox(height: 8),
                 const _Section('Widget'),
                 Row(

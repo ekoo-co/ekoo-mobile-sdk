@@ -15,30 +15,26 @@ import type { EkooWidgetEvent, EkooWidgetVersion } from '@ekoo/react-native-sdk'
 
 /**
  * Launch overrides, from the native launch (iOS: SIMCTL_CHILD_EKOO_*; Android: intent extras EKOO_*):
- * EKOO_ENV (production | preproduction | local), EKOO_BASE_URL (the local server), EKOO_WEBSITE_ID,
- * EKOO_PRODUCT_ID, EKOO_WIDGET_VERSION (v4 | v5), EKOO_AUTOPLAY=1, EKOO_ALWAYS_OPEN=1, EKOO_STICKY=1 (the bubble,
- * with the sticky product EKOO_STICKY_PRODUCT_ID). The widget is drawn at launch. Local is the gallery mock
- * (port 8789: `adb reverse tcp:8789 tcp:8789` on Android).
+ * EKOO_ENV (production | preproduction), EKOO_WEBSITE_ID, EKOO_PRODUCT_ID, EKOO_WIDGET_VERSION (v4 | v5), EKOO_AUTOPLAY=1, EKOO_ALWAYS_OPEN=1, EKOO_STICKY=1 (the bubble,
+ * with the sticky product EKOO_STICKY_PRODUCT_ID). The widget is drawn at launch.
  */
 type LaunchProps = Record<string, string | undefined>;
 
-type DemoEnvironment = 'production' | 'preproduction' | 'local';
+type DemoEnvironment = 'production' | 'preproduction';
 
 const ENVIRONMENTS: { id: DemoEnvironment; label: string; host: string }[] = [
   { id: 'production', label: 'Production', host: 'app.ekoo.co' },
   { id: 'preproduction', label: 'Préproduction', host: 'app.ekoo.dev' },
-  { id: 'local', label: 'Local', host: 'serveur de test' },
 ];
 
 /** The demo's site and products on each environment */
 const SAMPLES: Record<DemoEnvironment, { websiteId: string; productId: string; stickyProductId: string }> = {
   production: { websiteId: '393788c2-e083-470d-8bcd-79c08653e687', productId: 'homepage_ekoo_johann', stickyProductId: 'homepage_ekoo_johann' },
   preproduction: { websiteId: '393788c2-e083-470d-8bcd-79c08653e687', productId: 'homepage_ekoo_johann', stickyProductId: 'homepage_ekoo_johann' },
-  local: { websiteId: 'demo', productId: 'p-avatar+da-vert', stickyProductId: 's-glass' },
 };
 
 function launchEnvironment(value?: string): DemoEnvironment {
-  return value === 'preproduction' || value === 'local' ? value : 'production';
+  return value === 'preproduction' ? value : 'production';
 }
 
 interface Shown {
@@ -64,7 +60,6 @@ function ProductPage(launch: LaunchProps): React.JSX.Element {
   const firstEnvironment = launchEnvironment(launch.EKOO_ENV);
   const sample = SAMPLES[firstEnvironment];
   const [environment, setEnvironment] = useState<DemoEnvironment>(firstEnvironment);
-  const [baseUrl, setBaseUrl] = useState(launch.EKOO_BASE_URL ?? 'http://localhost:8789');
   const [websiteId, setWebsiteId] = useState(launch.EKOO_WEBSITE_ID ?? sample.websiteId);
   const [productId, setProductId] = useState(launch.EKOO_PRODUCT_ID ?? sample.productId);
   const [stickyProductId, setStickyProductId] = useState(
@@ -99,11 +94,7 @@ function ProductPage(launch: LaunchProps): React.JSX.Element {
   }, []);
 
   const render = useCallback(() => {
-    EkooSdk.configure(
-      environment === 'local'
-        ? { baseUrl, websiteId, widgetVersion: version }
-        : { environment, websiteId, widgetVersion: version },
-    );
+    EkooSdk.configure({ environment, websiteId, widgetVersion: version });
     setEvents([]);
     setShown(prev => ({
       environment,
@@ -115,7 +106,7 @@ function ProductPage(launch: LaunchProps): React.JSX.Element {
       sticky,
       nonce: (prev?.nonce ?? 0) + 1,
     }));
-  }, [environment, baseUrl, websiteId, version, productId, stickyProductId, autoplay, alwaysOpen, sticky]);
+  }, [environment, websiteId, version, productId, stickyProductId, autoplay, alwaysOpen, sticky]);
 
   // Drawn at launch
   useEffect(() => {
@@ -132,7 +123,7 @@ function ProductPage(launch: LaunchProps): React.JSX.Element {
         <View style={styles.header}>
           <Text style={styles.title}>Fiche produit</Text>
           {shown && shown.environment !== 'production' && (
-            <View style={[styles.badge, shown.environment === 'local' && styles.badgeLocal]}>
+            <View style={styles.badge}>
               <Text style={styles.badgeText}>
                 {ENVIRONMENTS.find(e => e.id === shown.environment)?.label}
               </Text>
@@ -173,9 +164,6 @@ function ProductPage(launch: LaunchProps): React.JSX.Element {
             </TouchableOpacity>
           ))}
         </View>
-        {environment === 'local' && (
-          <TextInput style={styles.input} value={baseUrl} onChangeText={setBaseUrl} placeholder="Serveur" />
-        )}
 
         <Text style={styles.sectionTitle}>Widget</Text>
         <View style={styles.row}>
@@ -245,7 +233,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   title: { fontSize: 24, fontWeight: '700' },
   badge: { backgroundColor: '#f0a020', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeLocal: { backgroundColor: '#6b7280' },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   segment: { flexDirection: 'row', backgroundColor: '#e3e5ea', borderRadius: 10, padding: 3, marginBottom: 8 },
   segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8 },

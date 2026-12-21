@@ -4,6 +4,4 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- A local server (http://localhost:8789, `adb reverse tcp:8789 tcp:8789`) -->
-    <application android:usesCleartextTraffic="true"/>
 </manifest>

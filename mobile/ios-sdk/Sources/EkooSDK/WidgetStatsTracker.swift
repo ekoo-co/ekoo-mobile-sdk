@@ -28,6 +28,9 @@ final class WidgetStatsTracker {
 	var isResolved: Bool { resolved != nil }
 	var productInternalId: String? { resolved?.productInternalId }
 
+	/// The app's bundle id, sent as the stats' source
+	private let appIdentifier: String?
+
 	init(
 		configuration: EkooSdkConfiguration,
 		statsService: EkooStatsServing,
@@ -38,9 +41,11 @@ final class WidgetStatsTracker {
 		clock: @escaping () -> Int64 = { Int64(Date().timeIntervalSince1970 * 1000) },
 		deviceTypeProvider: @escaping () -> String = { "mobile" },
 		page: WidgetPage? = nil,
-		widgetType: String = "standalone"
+		widgetType: String = "standalone",
+		appIdentifier: String? = Bundle.main.bundleIdentifier
 	) {
 		self.widgetType = widgetType
+		self.appIdentifier = appIdentifier
 		self.configuration = configuration
 		self.statsService = statsService
 		self.widgetId = widgetId
@@ -268,10 +273,19 @@ final class WidgetStatsTracker {
 	private func defaultContext() -> StatsURLContext {
 		let normalizedBaseURL = configuration.baseUrl.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
 		return StatsURLContext(
-			source: configuration.baseUrl.host ?? normalizedBaseURL,
+			// The app, as a web page's source is its site: `ios:<bundle id>`
+			source: Self.source(platform: "ios", appIdentifier: appIdentifier),
 			href: "\(normalizedBaseURL)/mobile/ios/products/\(productRef)",
 			path: "/mobile/ios/products/\(productRef)"
 		)
+	}
+}
+
+extension WidgetStatsTracker {
+	/// `ios:fr.example.app`, or `ios` alone without a bundle id
+	nonisolated static func source(platform: String, appIdentifier: String?) -> String {
+		guard let appIdentifier, !appIdentifier.isEmpty else { return platform }
+		return "\(platform):\(appIdentifier)"
 	}
 }
 

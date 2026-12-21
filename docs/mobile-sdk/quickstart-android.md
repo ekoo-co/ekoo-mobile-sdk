@@ -6,7 +6,7 @@ Ce guide documente l'integration du SDK Android dans une app Jetpack Compose.
 
 - Le SDK Android vit dans [mobile/android-sdk](../../mobile/android-sdk).
 - L'app de demonstration cliente vit dans [mobile/demo-android](../../mobile/demo-android).
-- Le SDK est publie sur Maven Central sous `co.ekoo:sdk` (a partir de 0.4.0).
+- Le SDK est publie sur Maven Central sous `co.ekoo:sdk` (a partir de 0.4.1).
 
 ## Prerequis
 
@@ -104,7 +104,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-	implementation("co.ekoo:sdk:0.4.0")
+	implementation("co.ekoo:sdk:0.4.1")
 }
 ```
 

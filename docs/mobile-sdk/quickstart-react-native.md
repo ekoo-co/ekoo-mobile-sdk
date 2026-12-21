@@ -10,8 +10,8 @@ Démo : [mobile/demo-react-native](../../mobile/demo-react-native).
 npm install ../chemin/vers/mobile/react-native-sdk
 ```
 
-- iOS (16+) : le pod `ekoo-react-native-sdk` dépend du pod `EkooSDK`. Le `Podfile` de l'app le prend dans le dépôt Git : `pod 'EkooSDK', :git => 'https://github.com/ekoo-co/ekoo-mobile-sdk.git', :tag => 'v0.4.0'` (la même version que le paquet), puis `pod install`. Depuis un clone du dépôt : `pod 'EkooSDK', :path => '../chemin/vers/ekoo-mobile-sdk'`.
-- Android (8+, `minSdkVersion = 26`) : le module dépend de `co.ekoo:sdk` sur Maven. Il faut le plugin Compose dans le `build.gradle` racine (`classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")`) et le dépôt Maven où le SDK est publié (Maven Central à partir de la 0.4.0 ; `mavenLocal()` après `./gradlew :sdk:publishToMavenLocal` dans `mobile/android-sdk` pour un SDK local). La version se règle avec `ekooSdkVersion` dans `gradle.properties`. Un module `:ekoo-sdk` inclus dans les settings de l'app est pris à la place.
+- iOS (16+) : le pod `ekoo-react-native-sdk` dépend du pod `EkooSDK`. Le `Podfile` de l'app le prend dans le dépôt Git : `pod 'EkooSDK', :git => 'https://github.com/ekoo-co/ekoo-mobile-sdk.git', :tag => 'v0.4.1'` (la même version que le paquet), puis `pod install`. Depuis un clone du dépôt : `pod 'EkooSDK', :path => '../chemin/vers/ekoo-mobile-sdk'`.
+- Android (8+, `minSdkVersion = 26`) : le module dépend de `co.ekoo:sdk` sur Maven. Il faut le plugin Compose dans le `build.gradle` racine (`classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")`) et le dépôt Maven où le SDK est publié (Maven Central à partir de la 0.4.1 ; `mavenLocal()` après `./gradlew :sdk:publishToMavenLocal` dans `mobile/android-sdk` pour un SDK local). La version se règle avec `ekooSdkVersion` dans `gradle.properties`. Un module `:ekoo-sdk` inclus dans les settings de l'app est pris à la place.
 
 ## Utilisation
 

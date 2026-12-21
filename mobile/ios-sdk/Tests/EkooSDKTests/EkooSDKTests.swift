@@ -1067,6 +1067,13 @@ struct WidgetV4ParityTests {
 		#expect(model.isOnScreen)
 	}
 
+	@Test("the stats name the app as their source: ios and its bundle id")
+	func statsSource() {
+		#expect(WidgetStatsTracker.source(platform: "ios", appIdentifier: "fr.example.app") == "ios:fr.example.app")
+		#expect(WidgetStatsTracker.source(platform: "ios", appIdentifier: nil) == "ios")
+		#expect(WidgetStatsTracker.source(platform: "ios", appIdentifier: "") == "ios")
+	}
+
 	@Test("no product id (empty or blank) draws nothing, the web's way")
 	func missingProductId() {
 		#if canImport(SwiftUI)

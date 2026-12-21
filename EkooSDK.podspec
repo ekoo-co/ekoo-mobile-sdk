@@ -2,7 +2,7 @@
 # docs/mobile-sdk/distribution.md. The demos take this same spec from their checkout (`:path`).
 Pod::Spec.new do |s|
   s.name             = 'EkooSDK'
-  s.version          = '0.4.0'
+  s.version          = '0.4.1'
   s.summary          = 'Ekoo native iOS SDK: the audio reviews widget of a product.'
   s.homepage         = 'https://ekoo.co'
   s.license          = { :type => 'Apache-2.0', :file => 'LICENSE' }

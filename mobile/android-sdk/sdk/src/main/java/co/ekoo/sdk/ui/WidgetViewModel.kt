@@ -57,7 +57,9 @@ internal class WidgetViewModel internal constructor(
 	/** The screen's page, shared with the other widgets shown there; its own page when null. */
 	sharedPage: WidgetPage?,
 	/** The bubble (`data-ekoo-type="sticky"`): its config and its stats are the sticky ones */
-	internal val isSticky: Boolean = false
+	internal val isSticky: Boolean = false,
+	/** The app's package name, sent as the stats' source */
+	private val appIdentifier: String = ""
 ) : ViewModel() {
 
 	constructor(
@@ -529,7 +531,8 @@ internal class WidgetViewModel internal constructor(
 						deviceType = deviceType,
 						clock = clock,
 						page = page,
-						widgetType = if (isSticky) "sticky" else "standalone"
+						widgetType = if (isSticky) "sticky" else "standalone",
+						appIdentifier = appIdentifier
 					)
 					storedDurationMs = storedDuration(resolved.review)
 					_totalDurationMs.value = storedDurationMs

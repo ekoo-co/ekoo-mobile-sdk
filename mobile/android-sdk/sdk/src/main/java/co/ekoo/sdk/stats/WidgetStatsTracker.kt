@@ -4,7 +4,6 @@ import kotlinx.coroutines.CompletableDeferred
 import co.ekoo.sdk.EkooSdkConfiguration
 import co.ekoo.sdk.model.EkooPlayedMilestone
 import co.ekoo.sdk.model.ResolvedWidgetData
-import java.net.URI
 
 internal class WidgetStatsTracker(
 	private val configuration: EkooSdkConfiguration,
@@ -18,7 +17,9 @@ internal class WidgetStatsTracker(
 	/** The screen it is shown on, shared with the other widgets there: its session, list flag and page stats. */
 	private val page: WidgetPage = WidgetPage(clock),
 	/** `widget` of the stats: standalone, or sticky for the bubble */
-	private val widgetType: String = "standalone"
+	private val widgetType: String = "standalone",
+	/** The app's package name, sent as the stats' source */
+	private val appIdentifier: String = ""
 ) {
 	private val sessionId: String get() = page.sessionId(configuration.sessionIdProvider)
 	private var resolved: ResolvedWidgetData? = null
@@ -244,19 +245,18 @@ internal class WidgetStatsTracker(
 
 	private fun defaultContext(): StatsUrlContext {
 		val normalizedBaseUrl = configuration.baseUrl.trimEnd('/')
-		val source = try {
-			URI(normalizedBaseUrl).host ?: normalizedBaseUrl
-		} catch (_: Exception) {
-			normalizedBaseUrl
-		}
-
 		return StatsUrlContext(
-			source = source,
+			// The app, as a web page's source is its site: `android:<package name>`
+			source = source("android", appIdentifier),
 			href = "$normalizedBaseUrl/mobile/android/products/$productRef",
 			path = "/mobile/android/products/$productRef"
 		)
 	}
 }
+
+/** `android:fr.example.app`, or `android` alone without a package name */
+internal fun source(platform: String, appIdentifier: String): String =
+	if (appIdentifier.isBlank()) platform else "$platform:$appIdentifier"
 
 private data class StatsUrlContext(
 	val source: String,

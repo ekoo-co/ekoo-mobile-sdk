@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-21
+
+### Changed
+- **Stats source (iOS and Android):** `source` names the app, as a web page's names its site: `ios:<bundle id>` or `android:<package name>` (`ios:fr.example.app`), instead of the Ekoo server's host. In the dashboard, each app and each platform is apart from the websites and from each other
+
+### Fixed
+- **Builds with Xcode 16:** the iOS SDK and its tests no longer need Xcode 26 (explicit `self` in the player, UIKit's background time and the display link on the main actor)
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

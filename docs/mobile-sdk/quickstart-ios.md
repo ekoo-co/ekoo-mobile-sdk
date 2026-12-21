@@ -22,7 +22,7 @@ Reference package:
 
 Le repo racine est maintenant directement consommable par `Swift Package Manager`.
 
-Depuis Xcode : `File` > `Add Package Dependencies...`, puis l'URL `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, a partir de la version `0.4.0`.
+Depuis Xcode : `File` > `Add Package Dependencies...`, puis l'URL `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, a partir de la version `0.4.1`.
 
 Pour developper sur le SDK lui-meme : `Add Local...` et le dossier du depot clone.
 

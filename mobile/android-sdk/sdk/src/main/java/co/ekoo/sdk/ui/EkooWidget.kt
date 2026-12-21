@@ -178,6 +178,7 @@ public fun EkooWidget(
 			variant = variant,
 			options = options,
 			deviceType = deviceType,
+			appIdentifier = context.packageName,
 			onEvent = onEvent,
 			// With the app's context: the audio focus and the headphones
 			audioPlayerFactory = co.ekoo.sdk.audio.AndroidMediaPlayerFactory(context),

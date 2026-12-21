@@ -1,6 +1,6 @@
 name: ekoo_sdk
 description: Flutter plugin wrapper for the Ekoo mobile SDK.
-version: 0.4.0
+version: 0.4.1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

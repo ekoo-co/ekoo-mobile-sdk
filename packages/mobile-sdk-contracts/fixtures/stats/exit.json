@@ -1,7 +1,7 @@
 {
 	"isList": false,
 	"sessionId": "session_123",
-	"source": "demo.ekoo.co",
+	"source": "ios:fr.example.app",
 	"href": "https://demo.ekoo.co/products/widget-123",
 	"path": "/products/widget-123",
 	"websiteId": "website_123",
@@ -21,7 +21,7 @@
 		"widget": "standalone",
 		"locale": "fr",
 		"reviews": ["rev_default_fr", "rev_en_secondary"],
-		"source": "demo.ekoo.co",
+		"source": "ios:fr.example.app",
 		"timeOnPage": 42,
 		"maxScrollPercentage": 83,
 		"listeningMilestone": 50,

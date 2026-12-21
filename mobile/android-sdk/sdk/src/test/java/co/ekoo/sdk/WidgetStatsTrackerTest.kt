@@ -58,7 +58,8 @@ class WidgetStatsTrackerTest {
 		deviceType: String = "mobile",
 		clock: () -> Long = { 1_000_000L },
 		widgetType: String = "standalone",
-		page: co.ekoo.sdk.stats.WidgetPage = co.ekoo.sdk.stats.WidgetPage(clock)
+		page: co.ekoo.sdk.stats.WidgetPage = co.ekoo.sdk.stats.WidgetPage(clock),
+		appIdentifier: String = ""
 	) = WidgetStatsTracker(
 		configuration = testConfiguration,
 		statsService = statsService,
@@ -69,7 +70,8 @@ class WidgetStatsTrackerTest {
 		deviceType = deviceType,
 		clock = clock,
 		page = page,
-		widgetType = widgetType
+		widgetType = widgetType,
+		appIdentifier = appIdentifier
 	)
 
 	@Test
@@ -88,6 +90,17 @@ class WidgetStatsTrackerTest {
 		val again = makeTracker(statsService, page = page)
 		again.onResolved(makeResolvedData())
 		assertEquals(4, statsService.received.size)
+	}
+
+	@Test
+	fun `the stats name the app as their source, android and its package name`() = runTest {
+		val statsService = FakeStatsService()
+		val tracker = makeTracker(statsService, appIdentifier = "fr.example.app")
+		tracker.onResolved(makeResolvedData())
+		tracker.onVisible()
+		assertEquals(listOf("android:fr.example.app", "android:fr.example.app"), statsService.received.map { it.source })
+		assertEquals(listOf("android:fr.example.app", "android:fr.example.app"), statsService.received.map { it.stats.source })
+		assertEquals("android", co.ekoo.sdk.stats.source("android", ""))
 	}
 
 	@Test

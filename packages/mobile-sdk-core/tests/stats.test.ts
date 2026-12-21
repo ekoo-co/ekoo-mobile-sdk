@@ -10,7 +10,7 @@ import {
 const baseEnvelope = {
 	isList: false,
 	sessionId: 'session_1',
-	source: 'demo.ekoo.co',
+	source: 'ios:fr.example.app',
 	href: 'https://demo.ekoo.co/products/widget-1',
 	path: '/products/widget-1',
 	websiteId: 'website_1',

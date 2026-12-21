@@ -1,7 +1,7 @@
 {
 	"isList": false,
 	"sessionId": "session_123",
-	"source": "demo.ekoo.co",
+	"source": "ios:fr.example.app",
 	"href": "https://demo.ekoo.co/products/widget-123",
 	"path": "/products/widget-123",
 	"websiteId": "website_123",
@@ -23,6 +23,6 @@
 		"locale": "fr",
 		"reviews": ["rev_default_fr"],
 		"review": "rev_default_fr",
-		"source": "demo.ekoo.co"
+		"source": "ios:fr.example.app"
 	}
 }

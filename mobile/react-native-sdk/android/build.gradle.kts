@@ -28,7 +28,7 @@ android {
 
 // The native SDK: from Maven (`co.ekoo:sdk`, its version settable as `ekooSdkVersion` in gradle.properties), or
 // the module `:ekoo-sdk` when the app's settings include it from a checkout of the SDK
-val ekooSdkVersion = (findProperty("ekooSdkVersion") as String?) ?: "0.4.1"
+val ekooSdkVersion = (findProperty("ekooSdkVersion") as String?) ?: "0.5.0"
 
 dependencies {
 	val local = rootProject.findProject(":ekoo-sdk")

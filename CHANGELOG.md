@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### Changed
 - **Performance (iOS and Android):** during playback, only the progress bar, the time and the bubble's ring are drawn again, not the whole widget. On iOS, the product is read and decoded off the main thread.
 - **Statistics:** sending a backlog of waiting statistics reads the storage once, not once per statistic.
-- **Configuration (iOS and Android):** `EkooSDK.environment` / `EkooSdk.environment` give the environment passed to `configure` (`nil` / `null` before). `EkooSDK.configuration()`, `EkooSdk.requireConfiguration()` and `EkooSdkConfiguration` are no longer public.
+- **Configuration (iOS and Android), breaking:** `EkooSDK.environment` / `EkooSdk.environment` give the environment passed to `configure` (`nil` / `null` before). `EkooSDK.configuration()`, `EkooSdk.requireConfiguration()` and `EkooSdkConfiguration` are no longer public.
 
 ## [0.4.1] - 2026-12-21
 

@@ -20,7 +20,7 @@ Reference package:
 
 ## 1. Ajouter Le Package
 
-Depuis Xcode : `File` > `Add Package Dependencies...`, puis l'URL `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, a partir de la version `0.4.1`.
+Depuis Xcode : `File` > `Add Package Dependencies...`, puis l'URL `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, a partir de la version `0.5.0`.
 
 Pour developper sur le SDK lui-meme : `Add Local...` et le dossier du depot clone.
 

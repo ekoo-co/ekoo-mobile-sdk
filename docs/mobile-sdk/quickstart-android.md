@@ -104,7 +104,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-	implementation("co.ekoo:sdk:0.4.1")
+	implementation("co.ekoo:sdk:0.5.0")
 }
 ```
 

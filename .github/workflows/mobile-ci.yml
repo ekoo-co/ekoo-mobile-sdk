@@ -52,7 +52,13 @@ jobs:
         working-directory: mobile/demo-react-native
       - run: ./gradlew :ekoo_react-native-sdk:compileDebugKotlin --console=plain
         working-directory: mobile/demo-react-native/android
-      - run: flutter build apk --debug
+      # The Gradle and Kotlin daemons of the steps above hold several GB: stopped, so the Flutter build has the
+      # runner's memory, and one ABI is enough to check it builds
+      - run: |
+          (cd mobile/android-sdk && ./gradlew --stop)
+          (cd mobile/demo-react-native/android && ./gradlew --stop)
+          pkill -f KotlinCompileDaemon || true
+      - run: flutter build apk --debug --target-platform android-arm64
         working-directory: mobile/demo-flutter
 
   ios-wrappers:

@@ -1,53 +1,11 @@
-# Ekoo SDK Flutter Demo
+# Ekoo sample app: Flutter
 
-A minimal Flutter app demonstrating the `ekoo_sdk` plugin.
-
-## Prerequisites
-
-- Flutter >= 3.3.0 (Dart >= 3.3.0)
-- Android: Android Studio / SDK with minSdk 26
-- iOS: Xcode 15+, CocoaPods
-
-## Setup
-
-### 1. Install Flutter dependencies
+A Flutter app that shows the widget and the floating bubble of the [`ekoo_sdk`](../flutter-sdk) plugin. The screen has settings for the environment, the widget version and the playback options, and lists the events received.
 
 ```bash
-cd mobile/demo-flutter
 flutter pub get
-```
-
-### 2. Android
-
-The Android build is wired up via `android/settings.gradle` to reference:
-- `:ekoo_sdk` at `../flutter-sdk/android`
-- `:sdk` at `../android-sdk/sdk`
-
-Run on an Android device/emulator:
-
-```bash
+cd ios && pod install && cd ..   # iOS only
 flutter run
 ```
 
-### 3. iOS
-
-Install CocoaPods dependencies:
-
-```bash
-cd ios
-pod install
-cd ..
-```
-
-Then run:
-
-```bash
-flutter run
-```
-
-## What the demo shows
-
-- A product page with Ekoo's demo product: the widget under the product's photo.
-- Settings: the environment, the widget version, autoplay, always open, and the
-  floating bubble; tap **Afficher** to show the widget again with them.
-- The widget events are listed below the settings.
+Everything is in [`lib/main.dart`](lib/main.dart). Replace the website and product identifiers with yours.

@@ -1,20 +1,10 @@
-# Ekoo Demo iOS
+# Ekoo sample app: iOS
 
-App SwiftUI qui integre le SDK iOS : le package de ce depot, produit `EkooSDK`.
+A SwiftUI app with two tabs: the widget in a product page (`EkooWidgetView`) and the floating bubble (`EkooStickyWidget`).
 
-## Ouvrir
+Open [`EkooDemoIOS.xcodeproj`](EkooDemoIOS.xcodeproj) in Xcode 16 or later and run it. The app uses the SDK of this repository.
 
-- ouvrir [EkooDemoIOS.xcodeproj](EkooDemoIOS.xcodeproj) dans Xcode
+- [`EkooDemoIOSApp.swift`](EkooDemoIOS/EkooDemoIOSApp.swift) configures the SDK at launch.
+- [`ContentView.swift`](EkooDemoIOS/ContentView.swift) shows the widgets. Replace the website and product identifiers of `DemoProduct` with yours.
 
-## Ce Que Fait La Demo
-
-- configure `EkooSDK` au lancement, avec le site et le produit de demonstration d'Ekoo (a remplacer par les votres, dans `ContentView.swift`)
-- onglet `Fiche produit` : `EkooWidgetView` dans la page
-- onglet `Bulle` : `EkooStickyWidget`, la bulle flottante
-- affiche les evenements du SDK dans la console Xcode
-
-## Build CLI
-
-```bash
-xcodebuild -project mobile/demo-ios/EkooDemoIOS.xcodeproj -scheme EkooDemoIOS -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-```
+The SDK's events are printed in the Xcode console.

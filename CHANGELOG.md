@@ -9,8 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.5.0] - 2026-12-21
 
+### Added
+- **Maven Central (Android):** first version published as `co.ekoo:sdk`, with sources, documentation and signatures.
+
 ### Changed
-- **Performance (iOS and Android):** during playback, only the progress bar, the time and the bubble's ring are drawn again, not the whole widget. On iOS, the product is read and decoded off the main thread.
+- **Performance (iOS and Android):** during playback, only the progress bar, the time and the bubble's ring are drawn again, not the whole widget. The product is read and decoded off the main thread.
 - **Statistics:** sending a backlog of waiting statistics reads the storage once, not once per statistic.
 - **Configuration (iOS and Android), breaking:** `EkooSDK.environment` / `EkooSdk.environment` give the environment passed to `configure` (`nil` / `null` before). `EkooSDK.configuration()`, `EkooSdk.requireConfiguration()` and `EkooSdkConfiguration` are no longer public.
 
@@ -26,7 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Reliable statistics (iOS and Android):** statistics are stored on the device and sent again until the server confirms them, including after the app is relaunched. Each carries a stable `eventId`.
-- **Maven Central (Android):** the SDK is published as `co.ekoo:sdk`, with sources, documentation and signatures.
 - **CocoaPods from Git (iOS):** `pod 'EkooSDK', :git => 'https://github.com/ekoo-co/ekoo-mobile-sdk.git', :tag => 'v0.4.0'`.
 - **Privacy manifest (iOS):** `PrivacyInfo.xcprivacy` in the Swift package and the pod.
 - **Android:** `EkooWidget` takes a `modifier`.

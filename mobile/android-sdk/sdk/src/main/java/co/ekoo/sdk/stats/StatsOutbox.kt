@@ -58,6 +58,9 @@ internal class StatsOutbox(
 	private val unwritten = LinkedHashMap<String, String>()
 	private var draining: Job? = null
 	private var retry: Job? = null
+	/** The names to send, in order: read from the disk once per drain, then kept up to date, rather than listed again
+	 * for each stat sent */
+	private val queued = ArrayList<String>()
 
 	/** Kept then sent, whatever becomes of the caller: its screen closing does not cancel it. */
 	fun add(baseUrl: String, body: JSONObject) {
@@ -74,6 +77,8 @@ internal class StatsOutbox(
 				log(EkooLogLevel.WARNING, "A widget stat could not be kept on disk: ${error.message}")
 			}
 			setPending(true)
+			// Sent by the drain under way
+			if (draining?.isActive == true) enqueue(name)
 			// Waiting after a failure: sent with the others when the wait ends
 			if (retry?.isActive != true) drain()
 		}
@@ -101,8 +106,10 @@ internal class StatsOutbox(
 		retry = null
 		draining?.takeIf { it.isActive }?.let { return it }
 		return scope.launch {
+			queued.clear()
+			queued.addAll(waiting())
 			while (true) {
-				val name = waiting().firstOrNull() ?: break
+				val name = queued.firstOrNull() ?: break
 				setPending(true)
 				if (!send(name)) {
 					retryLater()
@@ -119,7 +126,7 @@ internal class StatsOutbox(
 		val content = try {
 			unwritten[name] ?: File(directory, name).readText()
 		} catch (error: IOException) {
-			refused += name
+			refuse(name)
 			log(EkooLogLevel.ERROR, "A widget stat could not be read: ${error.message}")
 			return true
 		}
@@ -150,7 +157,7 @@ internal class StatsOutbox(
 			else -> {
 				log(EkooLogLevel.ERROR, "The server refused a widget stat: HTTP $status")
 				val at = name.substringBefore('-').toLongOrNull() ?: 0L
-				if (clock() - at > REFUSED_MAX_AGE_MS) remove(name) else refused += name
+				if (clock() - at > REFUSED_MAX_AGE_MS) remove(name) else refuse(name)
 				true
 			}
 		}
@@ -185,8 +192,21 @@ internal class StatsOutbox(
 	}
 
 	private fun remove(name: String) {
+		queued.remove(name)
 		// Not deleted: not sent again by this run at least
 		if (unwritten.remove(name) == null && !File(directory, name).delete()) refused += name
+	}
+
+	/** Not tried again before the app's next launch */
+	private fun refuse(name: String) {
+		refused += name
+		queued.remove(name)
+	}
+
+	private fun enqueue(name: String) {
+		// Usually the last: its name starts with the time it happened
+		val index = queued.indexOfLast { it < name } + 1
+		queued.add(index, name)
 	}
 
 	private fun files(): List<String> = directory.list { _, name -> name.endsWith(".json") }?.sorted().orEmpty()

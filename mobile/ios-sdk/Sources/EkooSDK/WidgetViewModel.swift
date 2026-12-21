@@ -11,11 +11,16 @@ final class WidgetViewModel: ObservableObject {
 	@Published private(set) var styleContext: EkooStandaloneStyleContext = .default
 	/// The web widget drawn, from the SDK configuration once the widget is loaded
 	@Published private(set) var widgetVersion: EkooWidgetVersion = .v4
-	/// Widget 5.0.0: the position and the duration shown (the player's, else the stored one), in ms
-	@Published private(set) var positionMs: Int64 = 0
+	/// The playback position, published apart: at each tick, only the views that show it are drawn again
+	let progress = PlaybackProgress()
+	/// Widget 5.0.0: the position shown, in ms
+	var positionMs: Int64 { progress.positionMs }
+	var progressRatio: Double { progress.progressRatio }
+	var durationLabel: String { progress.durationLabel }
 	/// Some of it inside the window, as last reported: the endless animations stop when it is not (scrolled
 	/// away in a page). Until a first report, on screen
 	@Published private(set) var isOnScreen = true
+	/// The duration shown (the player's, else the stored one), in ms
 	@Published private(set) var totalDurationMs: Int64 = 0
 	/// Widget 5.0.0: a listen started once (its options can then be shown)
 	@Published private(set) var hasListened = false
@@ -25,8 +30,6 @@ final class WidgetViewModel: ObservableObject {
 	private var moreDismissed = false
 	/// Widget 5.0.0: the index in `EkooV5Config.speeds`
 	@Published private(set) var speedIndex = 0
-	@Published private(set) var progressRatio: Double = 0
-	@Published private(set) var durationLabel: String = "- 0:00"
 	@Published private(set) var isTranscriptPresented = false
 	@Published private(set) var hiddenReason: String?
 	/// Another screen is over the widget's: the bubble, which floats above every screen, hides
@@ -383,8 +386,7 @@ final class WidgetViewModel: ObservableObject {
 	func seek(toRatio ratio: Double) {
 		let ratio = max(0, min(1, ratio))
 		// Kept here too: paused, the player reports no progress, and a player given back resumes from here
-		progressRatio = ratio
-		positionMs = Int64(Double(totalDurationMs) * ratio)
+		progress.update(positionMs: Int64(Double(totalDurationMs) * ratio), ratio: ratio)
 		if let audioPlayer, isPlayerReady {
 			audioPlayer.seek(toRatio: ratio)
 		} else {
@@ -639,12 +641,13 @@ final class WidgetViewModel: ObservableObject {
 
 	private func handleProgress(positionMs: Int64, durationMs: Int64) {
 		let displayedDurationMs = durationMs > 0 ? durationMs : storedDurationMs
-		progressRatio = displayedDurationMs > 0
-			? min(max(Double(positionMs) / Double(displayedDurationMs), 0), 1)
-			: 0
-		durationLabel = formatDuration(positionMs: positionMs, durationMs: durationMs)
-		self.positionMs = positionMs
-		totalDurationMs = displayedDurationMs
+		progress.update(
+			positionMs: positionMs,
+			ratio: displayedDurationMs > 0 ? min(max(Double(positionMs) / Double(displayedDurationMs), 0), 1) : 0,
+			durationLabel: formatDuration(positionMs: positionMs, durationMs: durationMs)
+		)
+		// Published only when it changes: a tick would otherwise draw the whole widget again
+		if totalDurationMs != displayedDurationMs { totalDurationMs = displayedDurationMs }
 
 		if positionMs >= 3_000, !hasSentThreeSeconds {
 			hasSentThreeSeconds = true
@@ -703,9 +706,7 @@ final class WidgetViewModel: ObservableObject {
 	private func resetMilestones() {
 		hasSentThreeSeconds = false
 		sentPercentageMilestones.removeAll()
-		progressRatio = 0
-		durationLabel = formatDuration(positionMs: 0, durationMs: 0)
-		positionMs = 0
+		progress.update(positionMs: 0, ratio: 0, durationLabel: formatDuration(positionMs: 0, durationMs: 0))
 	}
 
 	/// Remaining time; the player's duration when it has one, else the stored one.
@@ -752,11 +753,11 @@ extension WidgetViewModel: EkooAudioPlayerListener {
 		pendingSeekRatio = nil
 		if let resumeAt, resumeAt > 0 {
 			audioPlayer?.seek(toRatio: resumeAt)
-			durationLabel = formatDuration(positionMs: Int64(Double(durationMs) * resumeAt), durationMs: durationMs)
+			progress.update(durationLabel: formatDuration(positionMs: Int64(Double(durationMs) * resumeAt), durationMs: durationMs))
 		} else if !hasPlayerDuration {
-			durationLabel = formatDuration(positionMs: 0, durationMs: durationMs)
+			progress.update(durationLabel: formatDuration(positionMs: 0, durationMs: durationMs))
 		}
-		if durationMs > 0 { totalDurationMs = durationMs }
+		if durationMs > 0, totalDurationMs != durationMs { totalDurationMs = durationMs }
 		isPlayerReady = true
 		hasPlayerDuration = true
 		if autoplays, !hasAutoplayed {
@@ -791,8 +792,7 @@ extension WidgetViewModel: EkooAudioPlayerListener {
 	func onStopped() {
 		state = .stopped
 		isMoreOpen = false
-		progressRatio = 0
-		positionMs = 0
+		progress.update(positionMs: 0, ratio: 0)
 		dispatch(type: .playStopped)
 	}
 
@@ -804,8 +804,7 @@ extension WidgetViewModel: EkooAudioPlayerListener {
 		audioPlayer?.seek(toRatio: 0)
 		state = .stopped
 		isMoreOpen = false
-		progressRatio = 0
-		positionMs = 0
+		progress.update(positionMs: 0, ratio: 0)
 		dispatch(type: .playStopped)
 	}
 
@@ -841,4 +840,19 @@ private final class Teardown: @unchecked Sendable {
 	#if canImport(UIKit)
 	weak var probe: PageAppearanceProbe?
 	#endif
+}
+
+/// The playback position and the remaining time, apart from the widget's state: they change at each tick (4 times a
+/// second), and only the views that show them observe it. Each value is published only when it changes.
+@MainActor
+final class PlaybackProgress: ObservableObject {
+	@Published private(set) var positionMs: Int64 = 0
+	@Published private(set) var progressRatio: Double = 0
+	@Published private(set) var durationLabel = "- 0:00"
+
+	fileprivate func update(positionMs: Int64? = nil, ratio: Double? = nil, durationLabel: String? = nil) {
+		if let positionMs, positionMs != self.positionMs { self.positionMs = positionMs }
+		if let ratio, ratio != progressRatio { progressRatio = ratio }
+		if let durationLabel, durationLabel != self.durationLabel { self.durationLabel = durationLabel }
+	}
 }

@@ -123,7 +123,8 @@ struct URLSessionProductService: EkooProductServing {
 		return components.url
 	}
 
-	private func read(url: URL, apiKey: String?) async throws -> ProductResponseDTO? {
+	/// Off the main actor: the request, its retries and the JSON decoding never hold the UI.
+	private nonisolated func read(url: URL, apiKey: String?) async throws -> ProductResponseDTO? {
 		let maxRetries = 3
 		var lastError: Error?
 

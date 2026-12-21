@@ -142,6 +142,8 @@ private class AndroidMediaPlayer(context: Context?) : EkooAudioPlayer {
 			mediaPlayer?.setDataSource(url)
 			mediaPlayer?.prepareAsync()
 		} catch (error: Exception) {
+			mediaPlayer?.release()
+			mediaPlayer = null
 			listener?.onError(error.message ?: "MediaPlayer error")
 		}
 	}

@@ -459,7 +459,9 @@ private struct V5InPageContent: View {
 			HStack(spacing: 8) {
 				V5Track(viewModel: viewModel, config: config, tokens: tokens)
 					.frame(height: 16)
-				Text.v5(timeLabel, style: V5TextStyle(color: tokens.openInk, size: 12, weight: 600), effect: tokens.effects.time, family: tokens.fontFamily)
+				PlaybackProgressReader(progress: viewModel.progress) { progress in
+					Text.v5(timeLabel(progress), style: V5TextStyle(color: tokens.openInk, size: 12, weight: 600), effect: tokens.effects.time, family: tokens.fontFamily)
+				}
 					.monospacedDigit()
 					.foregroundColor(Color(tokens.openInk.opacity(0.78)))
 					.fixedSize()
@@ -542,9 +544,9 @@ private struct V5InPageContent: View {
 	}
 
 	/// The elapsed time once a listen started, the whole duration before
-	private var timeLabel: String {
-		let started = viewModel.positionMs > 0 || isPlaying
-		return Self.clock(started ? viewModel.positionMs : viewModel.totalDurationMs)
+	private func timeLabel(_ progress: PlaybackProgress) -> String {
+		let started = progress.positionMs > 0 || isPlaying
+		return Self.clock(started ? progress.positionMs : viewModel.totalDurationMs)
 	}
 
 	static func clock(_ ms: Int64) -> String { V5InPageViewSupport.clock(ms) }
@@ -1261,13 +1263,21 @@ struct V5Track: View {
 	@Environment(\.widgetLabels) private var labels
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@ObservedObject var viewModel: WidgetViewModel
+	@ObservedObject private var progress: PlaybackProgress
 	let config: EkooV5Config
 	let tokens: V5Tokens
 	// Reset by SwiftUI when the drag is cancelled (a scroll took it), so the playhead never stays stuck
 	@GestureState private var dragRatio: Double?
 
+	init(viewModel: WidgetViewModel, config: EkooV5Config, tokens: V5Tokens) {
+		self.viewModel = viewModel
+		progress = viewModel.progress
+		self.config = config
+		self.tokens = tokens
+	}
+
 	var body: some View {
-		let ratio = dragRatio ?? viewModel.progressRatio
+		let ratio = dragRatio ?? progress.progressRatio
 		let playing: Bool = { if case .playing = viewModel.state { return true } else { return false } }()
 		GeometryReader { proxy in
 			Group {
@@ -1309,12 +1319,12 @@ struct V5Track: View {
 		}
 		.accessibilityElement()
 		.accessibilityLabel(labels.audioProgress)
-		.accessibilityValue("\(Int((viewModel.progressRatio * 100).rounded())) %")
+		.accessibilityValue("\(Int((progress.progressRatio * 100).rounded())) %")
 		.accessibilityAdjustableAction { direction in
 			let step = 0.1
 			switch direction {
-			case .increment: viewModel.seek(toRatio: viewModel.progressRatio + step)
-			case .decrement: viewModel.seek(toRatio: viewModel.progressRatio - step)
+			case .increment: viewModel.seek(toRatio: progress.progressRatio + step)
+			case .decrement: viewModel.seek(toRatio: progress.progressRatio - step)
 			@unknown default: break
 			}
 		}

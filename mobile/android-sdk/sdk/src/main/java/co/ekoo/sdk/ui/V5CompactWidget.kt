@@ -1,5 +1,8 @@
 package co.ekoo.sdk.ui
 
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -55,7 +58,8 @@ internal fun V5CompactContent(viewModel: WidgetViewModel, resolved: ResolvedWidg
 	val state by viewModel.state.collectAsState()
 	val styleCtx by viewModel.styleContext.collectAsState()
 	val isTranscriptPresented by viewModel.isTranscriptPresented.collectAsState()
-	val progressRatio by viewModel.progressRatio.collectAsState()
+	// Read by the drawing only: a tick of the player draws the ring and the fill again, without recomposing the widget
+	val progressRatio = viewModel.progressRatio.collectAsState()
 	val labels = LocalWidgetLabels.current
 
 	val playing = state == EkooWidgetState.Playing
@@ -102,7 +106,7 @@ internal fun V5CompactContent(viewModel: WidgetViewModel, resolved: ResolvedWidg
 					.drawBehind {
 						if (ringAlpha > 0f) {
 							drawV5CompactRing(
-								ratio = progressRatio,
+								ratio = progressRatio.value,
 								out = ringOut.dp.toPx(),
 								track = if (idlePhoto) tokens.accent.mix(V5Rgba.WHITE, 0.15).toColor() else tokens.accent.opacity(0.32).toColor(),
 								arc = (if (hasHook) tokens.openAccent else tokens.accent).toColor(),
@@ -155,7 +159,10 @@ internal fun V5CompactContent(viewModel: WidgetViewModel, resolved: ResolvedWidg
 		),
 		label = "v5_compact_surface"
 	)
-	val fill by animateFloatAsState(progressRatio.coerceIn(0f, 1f), tween(120), label = "v5_compact_fill")
+	val fill = remember { Animatable(0f) }
+	LaunchedEffect(Unit) {
+		snapshotFlow { progressRatio.value.coerceIn(0f, 1f) }.collectLatest { fill.animateTo(it, tween(120)) }
+	}
 	// The free CSS's pill and open surface, at rest or open
 	val pillEffect = tokens.effects.pill(open)
 	val surfaceEffect = tokens.effects.surface(open)
@@ -192,9 +199,9 @@ internal fun V5CompactContent(viewModel: WidgetViewModel, resolved: ResolvedWidg
 					}
 				}
 				// Its progress (`::after`): the open accent at 14 %, under its content
-				if (fill > 0f) {
+				if (fill.value > 0f) {
 					clipPath(path) {
-						drawRect(tokens.openAccent.opacity(0.14).toColor(), size = Size(size.width * fill, size.height))
+						drawRect(tokens.openAccent.opacity(0.14).toColor(), size = Size(size.width * fill.value, size.height))
 					}
 				}
 				val bw = (pillEffect.borderWidth ?: tokens.borderWidth).dp.toPx()

@@ -440,7 +440,7 @@ private struct V5StickyContent: View {
 			hitAreas.card = .null
 			hitAreas.onOutsideTouch = nil
 		}
-		.onChange(of: viewModel.progressRatio) { ratio in
+		.onReceive(viewModel.progress.$progressRatio) { ratio in
 			if isPlaying { ringRatio = ratio }
 		}
 		.onChange(of: isPlaying) { playing in
@@ -692,12 +692,14 @@ private struct V5StickyContent: View {
 	}
 
 	private var timeRow: some View {
-		let started = viewModel.positionMs > 0 || isPlaying
-		return HStack(spacing: 8) {
+		HStack(spacing: 8) {
 			V5Track(viewModel: viewModel, config: config, tokens: tokens)
 				.frame(height: 16)
 				.frame(maxWidth: .infinity)
-			Text(V5InPageViewSupport.clock(started ? viewModel.positionMs : viewModel.totalDurationMs))
+			PlaybackProgressReader(progress: viewModel.progress) { progress in
+				let started = progress.positionMs > 0 || isPlaying
+				Text(V5InPageViewSupport.clock(started ? progress.positionMs : viewModel.totalDurationMs))
+			}
 				.font(font(12, 600).monospacedDigit())
 				.foregroundColor(Color(tokens.openInk.opacity(0.78)))
 		}

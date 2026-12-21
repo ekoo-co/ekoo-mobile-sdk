@@ -750,7 +750,7 @@ private struct StandaloneProgressRowView: View {
 
 	private var duration: some View {
 		let theme = viewModel.styleContext.theme
-		return Text(viewModel.durationLabel)
+		return PlaybackProgressReader(progress: viewModel.progress) { Text($0.durationLabel) }
 			.font(widgetFont(name: theme.fontFamily, size: 12, weight: 600))
 			.foregroundStyle(color(theme.openStateTextColor))
 			.monospacedDigit()
@@ -790,33 +790,37 @@ private struct StandaloneProgressRowView: View {
 		let theme = viewModel.styleContext.theme
 		let css = viewModel.styleContext.cssOverrides
 		if viewModel.styleContext.appearances.showsWaveform {
-			StandaloneWaveformProgressView(
-				style: .waveform,
-				ratio: viewModel.progressRatio,
-				activeColor: color(css.progressActive ?? theme.backgroundInside, fallback: .white),
-				inactiveColor: color(css.progressInactive ?? "#00000026", fallback: Color.black.opacity(0.15)),
-				height: css.waveformHeight ?? 12,
-				onSeek: { viewModel.seek(toRatio: $0) }
-			)
+			PlaybackProgressReader(progress: viewModel.progress) { progress in
+				StandaloneWaveformProgressView(
+					style: .waveform,
+					ratio: progress.progressRatio,
+					activeColor: color(css.progressActive ?? theme.backgroundInside, fallback: .white),
+					inactiveColor: color(css.progressInactive ?? "#00000026", fallback: Color.black.opacity(0.15)),
+					height: css.waveformHeight ?? 12,
+					onSeek: { viewModel.seek(toRatio: $0) }
+				)
+			}
 			.frame(minWidth: 0, maxWidth: StandaloneMetrics.trackWidth)
 		} else {
 			// The web range input: a 4pt #e0e0e0 track (filled only when the CSS sets
 			// --ekoo-progress-active / -inactive) and an 8pt thumb in the theme gradient.
 			let filled = css.progressActive != nil || css.progressInactive != nil
-			StandaloneWaveformProgressView(
-				style: .line(
-					thumbInside: color(theme.backgroundInside),
-					thumbOutside: color(theme.backgroundOutside),
-					filled: filled
-				),
-				ratio: viewModel.progressRatio,
-				activeColor: color(css.progressActive ?? "#fff", fallback: .white),
-				inactiveColor: filled
-					? color(css.progressInactive ?? "#00000026", fallback: Color.black.opacity(0.15))
-					: Color(red: 224 / 255, green: 224 / 255, blue: 224 / 255),
-				height: 8,
-				onSeek: { viewModel.seek(toRatio: $0) }
-			)
+			PlaybackProgressReader(progress: viewModel.progress) { progress in
+				StandaloneWaveformProgressView(
+					style: .line(
+						thumbInside: color(theme.backgroundInside),
+						thumbOutside: color(theme.backgroundOutside),
+						filled: filled
+					),
+					ratio: progress.progressRatio,
+					activeColor: color(css.progressActive ?? "#fff", fallback: .white),
+					inactiveColor: filled
+						? color(css.progressInactive ?? "#00000026", fallback: Color.black.opacity(0.15))
+						: Color(red: 224 / 255, green: 224 / 255, blue: 224 / 255),
+					height: 8,
+					onSeek: { viewModel.seek(toRatio: $0) }
+				)
+			}
 			.frame(minWidth: 0, maxWidth: StandaloneMetrics.trackWidth)
 		}
 	}
@@ -1286,5 +1290,15 @@ final class PageAppearanceProbe: UIViewController {
 		super.viewDidDisappear(animated)
 		model?.pageLeft(.covered)
 	}
+}
+#endif
+
+#if canImport(SwiftUI)
+/// Draws its content again at each playback tick, without the rest of the widget.
+struct PlaybackProgressReader<Content: View>: View {
+	@ObservedObject var progress: PlaybackProgress
+	@ViewBuilder let content: (PlaybackProgress) -> Content
+
+	var body: some View { content(progress) }
 }
 #endif

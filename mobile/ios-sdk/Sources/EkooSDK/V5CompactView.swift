@@ -105,10 +105,12 @@ struct V5CompactContent: View {
 				openSurface(open: open, shape: shape)
 				// Its progress (`::after`): the open accent at 14 %, under its content
 				GeometryReader { proxy in
-					Rectangle()
-						.fill(Color(tokens.openAccent.opacity(0.14)))
-						.frame(width: proxy.size.width * min(max(viewModel.progressRatio, 0), 1))
-						.animation(.linear(duration: 0.12), value: viewModel.progressRatio)
+					PlaybackProgressReader(progress: viewModel.progress) { progress in
+						Rectangle()
+							.fill(Color(tokens.openAccent.opacity(0.14)))
+							.frame(width: proxy.size.width * min(max(progress.progressRatio, 0), 1))
+							.animation(.linear(duration: 0.12), value: progress.progressRatio)
+					}
 				}
 				.clipShape(shape)
 			}
@@ -189,16 +191,18 @@ struct V5CompactContent: View {
 	@ViewBuilder
 	private var time: some View {
 		if config.showDuration, viewModel.totalDurationMs > 0 {
-			let started = viewModel.positionMs > 0 || isPlaying
 			let color = isPlaying
 				? tokens.openAccent
 				: config.variable("hookColor") != nil ? tokens.ink : tokens.ink.opacity(0.78)
-			Text.v5(
-				V5InPageViewSupport.clock(started ? viewModel.positionMs : viewModel.totalDurationMs),
-				style: V5TextStyle(color: color, size: 11, weight: 600),
-				effect: tokens.effects.time,
-				family: tokens.fontFamily
-			)
+			PlaybackProgressReader(progress: viewModel.progress) { progress in
+				let started = progress.positionMs > 0 || isPlaying
+				Text.v5(
+					V5InPageViewSupport.clock(started ? progress.positionMs : viewModel.totalDurationMs),
+					style: V5TextStyle(color: color, size: 11, weight: 600),
+					effect: tokens.effects.time,
+					family: tokens.fontFamily
+				)
+			}
 				.monospacedDigit()
 				.foregroundColor(Color(color))
 				.lineLimit(1)
@@ -265,13 +269,15 @@ struct V5CompactContent: View {
 		if drawn {
 			let idlePhoto = !hasHook && overlay && !active
 			let out: Double = hasHook ? 3 : 4
-			V5ButtonRing(
-				ratio: viewModel.progressRatio,
-				track: idlePhoto ? tokens.accent.mixed(with: .white, amount: 0.15) : tokens.accent.opacity(0.32),
-				arc: hasHook ? tokens.openAccent : tokens.accent,
-				showsArc: !idlePhoto,
-				cornerRadius: V5ButtonRing.cornerRadius(config.variable("buttonBorderRadius"))
-			)
+			PlaybackProgressReader(progress: viewModel.progress) { progress in
+				V5ButtonRing(
+					ratio: progress.progressRatio,
+					track: idlePhoto ? tokens.accent.mixed(with: .white, amount: 0.15) : tokens.accent.opacity(0.32),
+					arc: hasHook ? tokens.openAccent : tokens.accent,
+					showsArc: !idlePhoto,
+					cornerRadius: V5ButtonRing.cornerRadius(config.variable("buttonBorderRadius"))
+				)
+			}
 			.frame(width: b + out * 2, height: b + out * 2)
 			.opacity(shown ? 1 : 0)
 			.animation(.easeOut(duration: 0.2), value: shown)

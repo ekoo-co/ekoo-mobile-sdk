@@ -754,6 +754,11 @@ internal fun v5SpeedLabel(rate: Float, locale: String): String {
 }
 
 /** The five bars beside the hook, each breathing between two heights (`ekoo-bar`, 2.2 s). */
+/** (rest, peak, delay) of each bar of the hook's equalizer */
+private val V5_HOOK_BARS = listOf(
+	Triple(0.4f, 0.75f, 0f), Triple(0.7f, 0.45f, 0.2f), Triple(1f, 0.55f, 0.45f), Triple(0.7f, 0.95f, 0.15f), Triple(0.4f, 0.75f, 0.35f)
+)
+
 @Composable
 internal fun V5HookBars(
 	color: Color,
@@ -775,15 +780,12 @@ internal fun V5HookBars(
 		animationSpec = infiniteRepeatable(tween((period * 1000).toInt(), easing = LinearEasing)),
 		label = "v5_bars_time"
 	)
-	// (rest, peak, delay) of each bar
-	val bars = listOf(
-		Triple(0.4f, 0.75f, 0f), Triple(0.7f, 0.45f, 0.2f), Triple(1f, 0.55f, 0.45f), Triple(0.7f, 0.95f, 0.15f), Triple(0.4f, 0.75f, 0.35f)
-	)
 	Canvas(modifier = Modifier.size(width = (count * barWidth + (count - 1) * spacing).dp, height = barHeight.dp)) {
 		val w = barWidth.dp.toPx()
 		val gap = spacing.dp.toPx()
 		val time = clock?.value ?: 0f
-		bars.take(count).forEachIndexed { index, (rest, peak, delay) ->
+		for (index in 0 until minOf(count, V5_HOOK_BARS.size)) {
+			val (rest, peak, delay) = V5_HOOK_BARS[index]
 			var phase = ((time - delay) % 2.2f) / 2.2f
 			if (phase < 0) phase += 1f
 			val half = if (phase < 0.5f) phase * 2 else (1 - phase) * 2
@@ -1208,6 +1210,17 @@ private fun V5EndAvatar(tokens: V5Tokens, url: String, shown: Boolean, reverse: 
 
 // ─── Player ──────────────────────────────────────────────────────────────────
 
+/**
+ * The elapsed time once a listen started, the whole duration before. The position is read here: a tick of the player
+ * recomposes the time only, not the widget around it.
+ */
+@Composable
+internal fun V5ElapsedTime(viewModel: WidgetViewModel, playing: Boolean, content: @Composable (String) -> Unit) {
+	val positionMs by viewModel.positionMs.collectAsState()
+	val totalDurationMs by viewModel.totalDurationMs.collectAsState()
+	content(v5Clock(if (positionMs > 0 || playing) positionMs else totalDurationMs))
+}
+
 @Composable
 private fun V5Player(
 	viewModel: WidgetViewModel,
@@ -1227,12 +1240,8 @@ private fun V5Player(
 	transcriptOpen: Boolean = false
 ) {
 	val state by viewModel.state.collectAsState()
-	val positionMs by viewModel.positionMs.collectAsState()
-	val totalDurationMs by viewModel.totalDurationMs.collectAsState()
 	val labels = LocalWidgetLabels.current
 	val playing = state == EkooWidgetState.Playing
-	// The elapsed time once a listen started, the whole duration before
-	val time = v5Clock(if (positionMs > 0 || playing) positionMs else totalDurationMs)
 	Row(
 		modifier = Modifier.fillMaxWidth(),
 		verticalAlignment = Alignment.CenterVertically
@@ -1266,7 +1275,9 @@ private fun V5Player(
 			Row(modifier = Modifier.height(20.dp), verticalAlignment = Alignment.CenterVertically) {
 				V5Track(viewModel, config, tokens, Modifier.weight(1f).height(16.dp))
 				Spacer(Modifier.width(8.dp))
-				V5Text(time, V5TextStyle(tokens.openInk.opacity(0.78), 12.0, 600), tokens.fontFamily, Modifier.clearAndSetSemantics { }, tabular = true, effect = tokens.effects.time)
+				V5ElapsedTime(viewModel, playing) { time ->
+					V5Text(time, V5TextStyle(tokens.openInk.opacity(0.78), 12.0, 600), tokens.fontFamily, Modifier.clearAndSetSemantics { }, tabular = true, effect = tokens.effects.time)
+				}
 			}
 		}
 		if (!reverse) end()

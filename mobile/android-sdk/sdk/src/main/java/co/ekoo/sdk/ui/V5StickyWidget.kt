@@ -1,5 +1,8 @@
 package co.ekoo.sdk.ui
 
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableFloatStateOf
 import kotlinx.coroutines.launch
 import android.annotation.SuppressLint
 import android.content.Context
@@ -604,10 +607,13 @@ private fun V5StickyDock(
 		if (ringShown) tween(340, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)) else tween(380, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
 		label = "v5_bubble_ring"
 	)
-	val progress by viewModel.progressRatio.collectAsState()
-	// Ended, the ring leaves full (`is-ended`)
-	var ringRatio by remember { mutableStateOf(0f) }
-	if (ringShown) ringRatio = progress
+	// Ended, the ring leaves full (`is-ended`): it follows the progress only while shown. Read by the ring's drawing
+	// only, so a tick of the player draws the ring again without recomposing the bubble
+	val progress = viewModel.progressRatio.collectAsState()
+	var ringRatio by remember { mutableFloatStateOf(0f) }
+	LaunchedEffect(ringShown) {
+		if (ringShown) snapshotFlow { progress.value }.collect { ringRatio = it }
+	}
 
 	Box(
 		modifier = Modifier.size((room * scale).dp),
@@ -673,7 +679,7 @@ private fun V5StickyDock(
 			}
 			if (ring > 0f) {
 				V5BubbleRing(
-					ratio = ringRatio,
+					ratio = { ringRatio },
 					track = sticky.ringTrack.toColor(),
 					arc = sticky.ringArc.toColor(),
 					cornerRadius = sticky.ringRadius,
@@ -696,21 +702,26 @@ private fun V5StickyDock(
  * a square bubble.
  */
 @Composable
-private fun V5BubbleRing(ratio: Float, track: Color, arc: Color, cornerRadius: Double?, modifier: Modifier) {
-	Canvas(modifier = modifier.clearAndSetSemantics { }) {
+private fun V5BubbleRing(ratio: () -> Float, track: Color, arc: Color, cornerRadius: Double?, modifier: Modifier) {
+	// The ring's path is built once per size; each frame only cuts the arc
+	Spacer(modifier = modifier.clearAndSetSemantics { }.drawWithCache {
 		val unit = size.width / 88.6f
 		val rect = Rect(Offset(2.3f * unit, 2.3f * unit), Size(84f * unit, 84f * unit))
-		val stroke = 4.6f * unit
 		val path = bubbleRingPath(rect, cornerRadius?.let { (it * unit).toFloat() })
-		drawPath(path, track, style = Stroke(stroke))
-		val r = ratio.coerceIn(0f, 1f)
-		if (r > 0f) {
-			val measure = PathMeasure().apply { setPath(path, false) }
-			val segment = Path()
-			measure.getSegment(0f, measure.length * r, segment, true)
-			drawPath(segment, arc.copy(alpha = arc.alpha * min(1f, r * 100)), style = Stroke(stroke, cap = StrokeCap.Round))
+		val measure = PathMeasure().apply { setPath(path, false) }
+		val segment = Path()
+		val trackStroke = Stroke(4.6f * unit)
+		val arcStroke = Stroke(4.6f * unit, cap = StrokeCap.Round)
+		onDrawBehind {
+			drawPath(path, track, style = trackStroke)
+			val r = ratio().coerceIn(0f, 1f)
+			if (r > 0f) {
+				segment.reset()
+				measure.getSegment(0f, measure.length * r, segment, true)
+				drawPath(segment, arc.copy(alpha = arc.alpha * min(1f, r * 100)), style = arcStroke)
+			}
 		}
-	}
+	})
 }
 
 /** From the top's middle for a circle, from the top-left corner's end for a square, clockwise */
@@ -919,16 +930,15 @@ private fun StickySubject(resolved: ResolvedWidgetData, config: EkooV5Config, to
 
 @Composable
 private fun StickyTimeRow(viewModel: WidgetViewModel, config: EkooV5Config, tokens: V5Tokens, isPlaying: Boolean) {
-	val position by viewModel.positionMs.collectAsState()
-	val total by viewModel.totalDurationMs.collectAsState()
-	val started = position > 0 || isPlaying
 	Row(
 		modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(8.dp)
 	) {
 		V5Track(viewModel, config, tokens, Modifier.weight(1f).height(16.dp))
-		V5Text(v5Clock(if (started) position else total), V5TextStyle(tokens.openInk.opacity(0.78), 12.0, 600), tokens.fontFamily, tabular = true)
+		V5ElapsedTime(viewModel, isPlaying) { time ->
+			V5Text(time, V5TextStyle(tokens.openInk.opacity(0.78), 12.0, 600), tokens.fontFamily, tabular = true)
+		}
 	}
 }
 

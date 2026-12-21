@@ -46,6 +46,11 @@ final class StatsOutbox: @unchecked Sendable {
 	/// Not kept on disk with the stats
 	private var apiKeys: [URL: String] = [:]
 	private var whenDone: [@Sendable () -> Void] = []
+	/// The names to send, in order: read from the disk once per drain, then kept up to date, rather than listed again
+	/// for each stat sent
+	private var queued: [String] = []
+	private let encoder = JSONEncoder()
+	private let decoder = JSONDecoder()
 	private let activity = StatsBackgroundActivity()
 
 	init(
@@ -71,13 +76,15 @@ final class StatsOutbox: @unchecked Sendable {
 			let name = String(format: "%015lld-%06d-", at, sequence % 1_000_000) + UUID().uuidString + ".json"
 			sequence += 1
 			do {
-				let content = try JSONEncoder().encode(Entry(baseUrl: baseUrl, body: body))
+				let content = try encoder.encode(Entry(baseUrl: baseUrl, body: body))
 				do {
 					try write(content, name: name)
 				} catch {
 					unwritten[name] = content
 					log(.warning, "A widget stat could not be kept on disk: \(error.localizedDescription)")
 				}
+				// Sent by the drain under way
+				if isDraining { enqueue(name) }
 			} catch {
 				log(.error, "A widget stat could not be encoded: \(error.localizedDescription)")
 			}
@@ -101,6 +108,7 @@ final class StatsOutbox: @unchecked Sendable {
 		retry = nil
 		guard !isDraining else { return }
 		isDraining = true
+		queued = waiting()
 		// The app going to the background has the time to send its exit
 		activity.begin()
 		sendNext()
@@ -115,27 +123,27 @@ final class StatsOutbox: @unchecked Sendable {
 	}
 
 	private func sendNext() {
-		guard let name = waiting().first else {
-			failures = 0
-			stopDraining()
+		while let name = queued.first {
+			let content: Data
+			do {
+				content = try unwritten[name] ?? Data(contentsOf: directory.appendingPathComponent(name))
+			} catch {
+				refuse(name)
+				log(.error, "A widget stat could not be read: \(error.localizedDescription)")
+				continue
+			}
+			guard let entry = try? decoder.decode(Entry.self, from: content) else {
+				// Never written whole: nothing to send
+				remove(name)
+				continue
+			}
+			post(entry.baseUrl, entry.body, apiKeys[entry.baseUrl]) { [self] result in
+				queue.async { [self] in received(result, for: name) }
+			}
 			return
 		}
-		let content: Data
-		do {
-			content = try unwritten[name] ?? Data(contentsOf: directory.appendingPathComponent(name))
-		} catch {
-			refused.insert(name)
-			log(.error, "A widget stat could not be read: \(error.localizedDescription)")
-			return sendNext()
-		}
-		guard let entry = try? JSONDecoder().decode(Entry.self, from: content) else {
-			// Never written whole: nothing to send
-			remove(name)
-			return sendNext()
-		}
-		post(entry.baseUrl, entry.body, apiKeys[entry.baseUrl]) { [self] result in
-			queue.async { [self] in received(result, for: name) }
-		}
+		failures = 0
+		stopDraining()
 	}
 
 	private func received(_ result: Result<Int, Error>, for name: String) {
@@ -149,7 +157,7 @@ final class StatsOutbox: @unchecked Sendable {
 		case .success(let status):
 			log(.error, "The server refused a widget stat: HTTP \(status)")
 			let at = name.split(separator: "-").first.flatMap { Int64($0) } ?? 0
-			if clock() - at > Self.refusedMaxAgeMs { remove(name) } else { refused.insert(name) }
+			if clock() - at > Self.refusedMaxAgeMs { remove(name) } else { refuse(name) }
 			sendNext()
 		case .failure(let error):
 			log(.warning, "Widget stats wait for the network: \(error.localizedDescription)")
@@ -187,12 +195,33 @@ final class StatsOutbox: @unchecked Sendable {
 	}
 
 	private func remove(_ name: String) {
+		dequeue(name)
 		if unwritten.removeValue(forKey: name) != nil { return }
 		do {
 			try FileManager.default.removeItem(at: directory.appendingPathComponent(name))
 		} catch {
 			// Not sent again by this run at least
 			refused.insert(name)
+		}
+	}
+
+	/// Not tried again before the app's next launch
+	private func refuse(_ name: String) {
+		refused.insert(name)
+		dequeue(name)
+	}
+
+	private func enqueue(_ name: String) {
+		// Usually the last: its name starts with the time it happened
+		let index = queued.lastIndex { $0 < name }.map { $0 + 1 } ?? 0
+		queued.insert(name, at: index)
+	}
+
+	private func dequeue(_ name: String) {
+		if queued.first == name {
+			queued.removeFirst()
+		} else if let index = queued.firstIndex(of: name) {
+			queued.remove(at: index)
 		}
 	}
 

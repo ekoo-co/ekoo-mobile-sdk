@@ -410,7 +410,7 @@ struct EkooSDKTests {
 		audioPlayerFactory.player.emitProgress(positionMs: 3_000)
 		audioPlayerFactory.player.emitProgress(positionMs: 3_100)
 		audioPlayerFactory.player.emitProgress(positionMs: 4_000)
-		audioPlayerFactory.player.emitProgress(positionMs: 6_000)
+		// A jump from 33% to 75%: played-50 and played-75 both sent, in order
 		audioPlayerFactory.player.emitProgress(positionMs: 9_000)
 		audioPlayerFactory.player.complete()
 		// Each played stat waits for printed: a few turns until they are all sent

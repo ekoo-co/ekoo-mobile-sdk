@@ -70,11 +70,7 @@ Milestones carry the web stat name: as is in React Native (`'played-25'`), in `s
 
 - Web console error + hidden reason
   - Native callback: `error`
-  - Must carry:
-    - domain
-    - code
-    - message
-    - recoverable flag
+  - Carries `error` (`EkooSdkError`): `notConfigured`, `invalidProductId`, `invalidBaseUrl`, `network(message)`, `hidden(reason)`, `unsupportedPlatform`, each with its `message`
 
 ## Stats Parity Rules
 

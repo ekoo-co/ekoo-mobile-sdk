@@ -656,20 +656,17 @@ final class WidgetViewModel: ObservableObject {
 		}
 
 		let ratio = Double(positionMs) / Double(durationMs)
-		switch ratio {
-		case 0.9...:
-			// Like the web: listened to the end from 90%
-			handlePercentageMilestone(100, milestone: .played100)
-		case 0.75...:
-			handlePercentageMilestone(75, milestone: .played75)
-		case 0.5...:
-			handlePercentageMilestone(50, milestone: .played50)
-		case 0.25...:
-			handlePercentageMilestone(25, milestone: .played25)
-		default:
-			break
+		// Every milestone passed, in order: a jump from 20% to 55% sends played-25 then played-50.
+		// Like the web: listened to the end from 90%
+		for step in Self.percentageMilestones where ratio >= step.reached {
+			handlePercentageMilestone(step.percentage, milestone: step.milestone)
 		}
 	}
+
+	/// The share listened to for each milestone, in order
+	private static let percentageMilestones: [(reached: Double, percentage: Int, milestone: EkooPlayedMilestone)] = [
+		(0.25, 25, .played25), (0.5, 50, .played50), (0.75, 75, .played75), (0.9, 100, .played100),
+	]
 
 	private func handlePercentageMilestone(_ percentage: Int, milestone: EkooPlayedMilestone) {
 		guard sentPercentageMilestones.insert(percentage).inserted else {
@@ -800,8 +797,10 @@ extension WidgetViewModel: EkooAudioPlayerListener {
 	}
 
 	func onCompleted() {
-		// Once, if its progress did not already reach it
-		handlePercentageMilestone(100, milestone: .played100)
+		// The milestones its progress did not already reach, each once
+		for step in Self.percentageMilestones {
+			handlePercentageMilestone(step.percentage, milestone: step.milestone)
+		}
 		audioPlayer?.seek(toRatio: 0)
 		state = .stopped
 		isMoreOpen = false

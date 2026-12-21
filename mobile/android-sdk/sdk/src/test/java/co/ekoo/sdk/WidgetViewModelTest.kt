@@ -252,15 +252,19 @@ class WidgetViewModelTest {
 					EkooWidgetEventType.PLAY_MILESTONE,
 					EkooWidgetEventType.PLAY_PAUSED,
 					EkooWidgetEventType.PLAY_STARTED,
+					// From 17% to 50%: played-25 then played-50
+					EkooWidgetEventType.PLAY_MILESTONE,
 					EkooWidgetEventType.PLAY_MILESTONE,
 					EkooWidgetEventType.TRANSCRIPT_OPENED,
+					// At the end: played-75 then played-100
+					EkooWidgetEventType.PLAY_MILESTONE,
 					EkooWidgetEventType.PLAY_MILESTONE,
 					EkooWidgetEventType.PLAY_STOPPED
 				),
 				emittedTypes
 			)
 		assertEquals(
-			listOf("printed", "seen", "played-0", "played-3-seconds", "played-50", "played-100", "exit"),
+			listOf("printed", "seen", "played-0", "played-3-seconds", "played-25", "played-50", "played-75", "played-100", "exit"),
 			statsService.envelopes.map { it.stats.type }
 		)
 		assertEquals("prod_internal_123", statsService.envelopes.first().productId)

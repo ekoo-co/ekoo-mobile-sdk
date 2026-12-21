@@ -21,16 +21,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Resolve version
+      - name: Resolve and check the version
         id: version
         shell: bash
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            VERSION="${{ github.event.inputs.version }}"
-          else
-            VERSION="${GITHUB_REF_NAME#v}"
-          fi
+          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          # The tag, the Android SDK and the other packages name one version
+          grep -qx "VERSION_NAME=${VERSION}" mobile/android-sdk/gradle.properties || { echo "::error::mobile/android-sdk/gradle.properties is not ${VERSION}"; exit 1; }
+          grep -q "s.version *= *'${VERSION}'" EkooSDK.podspec || { echo "::error::EkooSDK.podspec is not ${VERSION}"; exit 1; }
+          grep -qx "version: ${VERSION}" mobile/flutter-sdk/pubspec.yaml || { echo "::error::mobile/flutter-sdk/pubspec.yaml is not ${VERSION}"; exit 1; }
+          grep -q "\"version\": \"${VERSION}\"" mobile/react-native-sdk/package.json || { echo "::error::mobile/react-native-sdk/package.json is not ${VERSION}"; exit 1; }
+          # Unsigned, the upload would be refused by Maven Central after the fact
+          [ -n "$SIGNING_KEY" ] && [ -n "$CENTRAL_USERNAME" ] || { echo "::error::Maven Central or signing secrets are missing"; exit 1; }
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+      - name: Unit tests
+        run: ./gradlew :sdk:testReleaseUnitTest --console=plain
+        working-directory: mobile/android-sdk
       # Uploaded and checked, then published by hand on https://central.sonatype.com/publishing/deployments
       - name: Upload to Maven Central
         env:
@@ -38,5 +48,5 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
-        run: ./gradlew :sdk:publishToMavenCentral -PVERSION_NAME="${{ steps.version.outputs.version }}" --console=plain --stacktrace
+        run: ./gradlew :sdk:publishToMavenCentral --console=plain --stacktrace
         working-directory: mobile/android-sdk

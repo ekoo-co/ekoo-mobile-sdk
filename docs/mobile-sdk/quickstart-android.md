@@ -1,13 +1,12 @@
 # Android Quickstart
 
-Ce guide documente l'integration Android actuelle du SDK dans ce monorepo.
+Ce guide documente l'integration du SDK Android dans une app Jetpack Compose.
 
 ## Etat Actuel
 
 - Le SDK Android vit dans [mobile/android-sdk](../../mobile/android-sdk).
 - L'app de demonstration cliente vit dans [mobile/demo-android](../../mobile/demo-android).
-- Le SDK n'est pas encore publie sur un registry Maven prive/public.
-- L'integration supportee aujourd'hui est une integration via artefact Maven local publie depuis le monorepo.
+- Le SDK est publie sur Maven Central sous `co.ekoo:sdk` (a partir de 0.4.0).
 
 ## Prerequis
 
@@ -90,37 +89,26 @@ Options actuellement exposees:
 
 Plusieurs widgets sur un ecran comptent comme une seule page, comme le widget web 4.0.0 : une session, `printed` et `seen` une fois par produit, un seul `exit`. Un seul widget joue a la fois dans l'app.
 
-## 3. Integration Locale Dans Une App Cliente
+## 3. Installation
 
-Tant que le SDK n'est pas publie sur un registry prive, l'integration recommandee est:
-- publier le SDK dans `mavenLocal()`
-- consommer l'artefact Maven depuis l'app cliente
-
-Exemple reel:
-- [mobile/demo-android/settings.gradle.kts](../../mobile/demo-android/settings.gradle.kts)
-- [mobile/demo-android/gradle.properties](../../mobile/demo-android/gradle.properties)
+Le SDK est sur Maven Central, deja declare dans un projet Android standard :
 
 ```kotlin
+// settings.gradle.kts
 dependencyResolutionManagement {
-	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 	repositories {
-		mavenLocal()
 		google()
 		mavenCentral()
 	}
 }
-```
 
-Puis dans le module applicatif:
-- [mobile/demo-android/app/build.gradle.kts](../../mobile/demo-android/app/build.gradle.kts)
-
-```kotlin
+// app/build.gradle.kts
 dependencies {
-	implementation("co.ekoo:sdk:${providers.gradleProperty("EKOO_SDK_VERSION").get()}")
+	implementation("co.ekoo:sdk:0.4.0")
 }
 ```
 
-Dry-run local du SDK avant build de l'app:
+Pour tester une modification du SDK avant sa publication, le publier dans `mavenLocal()` et ajouter `mavenLocal()` en tete des depots, comme la demo ([mobile/demo-android/settings.gradle.kts](../../mobile/demo-android/settings.gradle.kts), version dans [mobile/demo-android/gradle.properties](../../mobile/demo-android/gradle.properties)) :
 
 ```bash
 cd mobile/android-sdk
@@ -132,7 +120,7 @@ cd mobile/android-sdk
 Le SDK Android actuel fait deja:
 - chargement produit via `/ws/websites/:websiteId/products/:productId`
 - resolution review/variation
-- rendu Compose minimal
+- rendu Compose des widgets 4.0.0 et 5.0.0 (en page et bulle flottante)
 - lecture audio native via `MediaPlayer`
 - emission d'evenements widget
 - envoi des stats `printed`, `seen`, `played-*`, `exit`
@@ -187,9 +175,7 @@ Reference:
 
 ## 7. Limitations Actuelles
 
-- pas encore de publication Maven
-- UI Compose encore minimale par rapport au widget web standalone
-- l'API publique peut encore bouger tant que la publication du SDK n'est pas figee
+- l'API publique peut encore bouger tant que le SDK est en 0.x : les changements sont listes dans le [CHANGELOG](../../CHANGELOG.md)
 
 ## 8. Verification
 

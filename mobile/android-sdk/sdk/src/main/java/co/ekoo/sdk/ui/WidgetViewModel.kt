@@ -667,8 +667,8 @@ internal class WidgetViewModel internal constructor(
 				}
 
 				override fun onCompleted() {
-					// Once, if its progress did not already reach it; back to the start, like the web and iOS
-					handlePercentageMilestone(100, EkooPlayedMilestone.PLAYED_100)
+					// The milestones its progress did not already reach, each once; back to the start, like the web and iOS
+					PERCENTAGE_MILESTONES.forEach { (_, percentage, milestone) -> handlePercentageMilestone(percentage, milestone) }
 					audioPlayer?.seek(0f)
 					_state.value = EkooWidgetState.Stopped
 					_isMoreOpen.value = false
@@ -725,12 +725,10 @@ internal class WidgetViewModel internal constructor(
 
 		if (durationMs <= 0L) return
 		val ratio = positionMs.toDouble() / durationMs.toDouble()
-		when {
-			// Like the web: listened to the end from 90%
-			ratio >= 0.9 -> handlePercentageMilestone(100, EkooPlayedMilestone.PLAYED_100)
-			ratio >= 0.75 -> handlePercentageMilestone(75, EkooPlayedMilestone.PLAYED_75)
-			ratio >= 0.5 -> handlePercentageMilestone(50, EkooPlayedMilestone.PLAYED_50)
-			ratio >= 0.25 -> handlePercentageMilestone(25, EkooPlayedMilestone.PLAYED_25)
+		// Every milestone passed, in order: a jump from 20% to 55% sends played-25 then played-50.
+		// Like the web: listened to the end from 90%
+		PERCENTAGE_MILESTONES.forEach { (reached, percentage, milestone) ->
+			if (ratio >= reached) handlePercentageMilestone(percentage, milestone)
 		}
 	}
 
@@ -810,6 +808,14 @@ internal class WidgetViewModel internal constructor(
 	}
 
 	internal companion object {
+		/** The share listened to for each milestone, in order */
+		private val PERCENTAGE_MILESTONES = listOf(
+			Triple(0.25, 25, EkooPlayedMilestone.PLAYED_25),
+			Triple(0.5, 50, EkooPlayedMilestone.PLAYED_50),
+			Triple(0.75, 75, EkooPlayedMilestone.PLAYED_75),
+			Triple(0.9, 100, EkooPlayedMilestone.PLAYED_100)
+		)
+
 		/** Like the web's IntersectionObserver threshold: `seen` once a tenth of the widget is on screen. */
 		const val SEEN_VISIBLE_FRACTION = 0.1f
 

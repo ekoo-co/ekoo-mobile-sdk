@@ -95,6 +95,6 @@ Primary hooks:
 
 Like the web widget 4.0.0, the widgets of one screen form a page: one session id, `printed` and `seen` once per product, one `exit` sent with the first resolved widget (or the last one gone), and `isList` once two resolved widgets were shown together or `listPage` is set. One widget plays at a time across the app.
 
-The page is the screen's `ViewModelStoreOwner` on Android (navigation entry, activity or fragment) and its view controller on iOS (the child of a navigation, tab or split controller). In the wrappers this is coarser: React Native on Android and Flutter on iOS make the whole app one page; Flutter on Android gives each widget its own page.
+The page is the screen's `ViewModelStoreOwner` on Android (navigation entry, activity or fragment) and its view controller on iOS (the child of a navigation, tab or split controller).
 
 Scrolling never leaves the page: a widget scrolled away keeps playing. Android pins a widget on screen or listened to in its lazy list (`LocalPinnableContainer`), so leaving the composition while pinned means its list was replaced in place.

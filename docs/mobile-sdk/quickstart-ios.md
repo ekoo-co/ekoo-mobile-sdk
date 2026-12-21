@@ -174,9 +174,7 @@ Reference:
 
 ## 7. Limitations Actuelles
 
-- la publication privee depend encore du tagging Git et du workflow release
-- UI SwiftUI encore minimale par rapport au widget web standalone
-- l'API publique peut encore bouger tant que la publication du SDK n'est pas figee
+- l'API publique peut encore bouger tant que le SDK est en 0.x : les changements sont listes dans le [CHANGELOG](../../CHANGELOG.md)
 
 ## 8. Verification
 

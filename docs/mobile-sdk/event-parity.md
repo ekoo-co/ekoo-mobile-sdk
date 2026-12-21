@@ -8,7 +8,6 @@ Keep the native SDK event model aligned with the web widget behavior defined in 
 
 - Android and iOS both emit visibility, playback, transcript, and error callbacks.
 - Android and iOS both send automatic playback milestones for `played-3-seconds`, `played-25`, `played-50`, `played-75`, and `played-100`.
-- Remaining parity work is mostly UI and integration hardening, not callback coverage.
 
 ## Web To Native Mapping
 

@@ -103,11 +103,14 @@ class WidgetViewModelTest {
 	@Test
 	fun `configure on an environment - production by default, preproduction, a server of one's own`() {
 		EkooSdk.resetForTesting()
+		assertEquals(null, EkooSdk.environment)
 		EkooSdk.configure(websiteId = "website_123")
+		assertEquals(EkooEnvironment.Production, EkooSdk.environment)
 		assertEquals("https://app.ekoo.co", EkooSdk.requireConfiguration().baseUrl)
 		EkooSdk.configure(EkooEnvironment.Preproduction, websiteId = "website_123")
 		assertEquals("https://app.ekoo.dev", EkooSdk.requireConfiguration().baseUrl)
 		assertEquals(EkooEnvironment.Preproduction, EkooSdk.requireConfiguration().environment)
+		assertEquals(EkooEnvironment.Preproduction, EkooSdk.environment)
 		EkooSdk.configure(EkooEnvironment.Custom("http://localhost:8789"), websiteId = "website_123")
 		assertEquals("http://localhost:8789", EkooSdk.requireConfiguration().baseUrl)
 		assertEquals(EkooEnvironment.Custom("http://localhost:8789"), EkooSdk.requireConfiguration().environment)

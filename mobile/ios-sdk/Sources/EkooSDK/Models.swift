@@ -40,18 +40,19 @@ public enum EkooEnvironment: Sendable, Hashable {
 	}
 }
 
-public struct EkooSdkConfiguration {
-	public let baseUrl: URL
-	public let websiteId: String
-	public let apiKey: String?
-	public let sessionIdProvider: () -> String
-	public let logger: EkooLogger?
-	public let widgetVersion: EkooWidgetVersion
+/// What `EkooSDK.configure` was given, read by the widgets and the stats.
+struct EkooSdkConfiguration {
+	let baseUrl: URL
+	let websiteId: String
+	let apiKey: String?
+	let sessionIdProvider: () -> String
+	let logger: EkooLogger?
+	let widgetVersion: EkooWidgetVersion
 
 	/// The environment of `baseUrl`
-	public var environment: EkooEnvironment { EkooEnvironment(baseUrl: baseUrl) }
+	var environment: EkooEnvironment { EkooEnvironment(baseUrl: baseUrl) }
 
-	public init(
+	init(
 		baseUrl: URL,
 		websiteId: String,
 		apiKey: String? = nil,

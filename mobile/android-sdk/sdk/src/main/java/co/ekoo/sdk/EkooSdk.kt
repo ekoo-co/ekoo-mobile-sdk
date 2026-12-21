@@ -31,7 +31,8 @@ public sealed class EkooEnvironment(public val baseUrl: String) {
 	}
 }
 
-public data class EkooSdkConfiguration(
+/** What [EkooSdk.configure] was given, read by the widgets and the stats. */
+internal data class EkooSdkConfiguration(
 	val baseUrl: String,
 	val websiteId: String,
 	val apiKey: String? = null,
@@ -93,8 +94,12 @@ public object EkooSdk {
 		)
 	}
 
-	/** The configuration given to [configure] (`configuration().environment` reads the environment back) */
-	public fun requireConfiguration(): EkooSdkConfiguration {
+	/** The environment given to [configure]; null before it is called. */
+	public val environment: EkooEnvironment?
+		get() = configuration?.environment
+
+	/** The configuration given to [configure] */
+	internal fun requireConfiguration(): EkooSdkConfiguration {
 		return configuration ?: throw EkooSdkError.NotConfigured
 	}
 

@@ -45,7 +45,10 @@ public enum EkooSDK {
 		StatsOutbox.shared.flush(baseUrl: baseUrl, apiKey: apiKey)
 	}
 
-	public static func configuration() throws -> EkooSdkConfiguration {
+	/// The environment given to `configure`; nil before it is called.
+	public static var environment: EkooEnvironment? { currentConfiguration?.environment }
+
+	static func configuration() throws -> EkooSdkConfiguration {
 		guard let configuration = currentConfiguration else {
 			throw EkooSdkError.notConfigured
 		}

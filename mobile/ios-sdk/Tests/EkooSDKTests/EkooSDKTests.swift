@@ -169,6 +169,18 @@ struct EkooSDKTests {
 		#expect(configuration.environment == .preproduction)
 	}
 
+	@Test("the environment given to configure is read back, none before")
+	@MainActor
+	func environmentReadBack() {
+		EkooSDK.resetForTesting()
+		#expect(EkooSDK.environment == nil)
+		EkooSDK.configure(environment: .preproduction, websiteId: "w")
+		#expect(EkooSDK.environment == .preproduction)
+		EkooSDK.configure(websiteId: "w")
+		#expect(EkooSDK.environment == .production)
+		EkooSDK.resetForTesting()
+	}
+
 	@Test("fails when productId is empty")
 	@MainActor
 	func rejectEmptyProductId() throws {

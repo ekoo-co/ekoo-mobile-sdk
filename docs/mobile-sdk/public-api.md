@@ -27,7 +27,7 @@ Optional inputs:
 - `logger`
 
 Behavior:
-- stores the environment used for product fetch and stats transport (`configuration().environment` reads it back)
+- stores the environment used for product fetch and stats transport (`environment` reads it back, `nil` / `null` before `configure`)
 - does not render UI
 - call it once at startup; called again (an in-app switch between production and preproduction), it applies to the widgets loaded next, so show the screen's widgets again to switch them all
 
@@ -105,7 +105,7 @@ EkooWidget(
 )
 ```
 
-The public API is the following (Kotlin explicit API mode): `EkooSdk` (`configure`, `requireConfiguration`), `EkooEnvironment`, `EkooSdkConfiguration`, `EkooWidgetVersion`, `EkooLog*`, `EkooWidget`, `EkooStickyWidget`, `EkooWidgetOptions`, `EkooWidgetEvent*`, `EkooPlayedMilestone`, `EkooPublicReview*` and `EkooSdkError`. iOS exposes the same facade (`EkooSDK.configuration()` for `requireConfiguration`, `EkooWidgetView` for `EkooWidget`).
+The public API is the following (Kotlin explicit API mode): `EkooSdk` (`configure`, `environment`), `EkooEnvironment`, `EkooWidgetVersion`, `EkooLog*`, `EkooWidget`, `EkooStickyWidget`, `EkooWidgetOptions`, `EkooWidgetEvent*`, `EkooPlayedMilestone`, `EkooPublicReview*` and `EkooSdkError`. iOS exposes the same facade (`EkooSDK`, `EkooWidgetView` for `EkooWidget`).
 
 ## Public Types
 

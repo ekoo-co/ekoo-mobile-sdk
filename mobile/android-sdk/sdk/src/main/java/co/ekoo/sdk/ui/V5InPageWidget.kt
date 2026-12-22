@@ -1248,9 +1248,14 @@ private fun V5Player(
 	) {
 		val end: @Composable () -> Unit = {
 			// `.ekoo-end`: its margins, and the options chevron once listened
-			// Stacked, the touch zone 5 wider on each side than the chips: they stay where they were
+			// Stacked, the touch zone is 5 wider on each side than the chips. They are 6 from an end photo, else 18 from
+			// the pill's end, clear of its curve
 			val trim = if (stacked) 5 else 0
-			val outer = (if (endAvatar) (if ((showMore && !chevronAfter) || stacked) 6 else 0) else 10) - trim
+			val outer = when {
+				endAvatar -> if ((showMore && !chevronAfter) || stacked) 6 else 0
+				stacked -> 18
+				else -> 10
+			} - trim
 			val inner = (if (endAvatar) 8 else 6) - trim
 			Row(
 				modifier = Modifier.padding(start = (if (reverse) outer else inner).dp, end = (if (reverse) inner else outer).dp),

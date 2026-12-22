@@ -477,9 +477,10 @@ private struct V5InPageContent: View {
 					.transition(.opacity.combined(with: .scale(scale: 0.88)))
 			}
 			if stacked {
-				// Its touch zone 5 wider on each side than the chips: they sit where the chevron's column would
+				// Its touch zone 5 wider on each side than the chips: they are 6 from an end photo, else 18 from the
+				// pill's end, clear of its curve
 				stackedActions
-					.padding(reverse ? .leading : .trailing, endAvatarShown(open: true) ? 1 : 5)
+					.padding(reverse ? .leading : .trailing, endAvatarShown(open: true) ? 1 : 13)
 			}
 		}
 	}
@@ -506,9 +507,9 @@ private struct V5InPageContent: View {
 						.lineLimit(1)
 						.minimumScaleFactor(0.6)
 						.padding(.horizontal, 7)
-						.frame(maxWidth: Self.stackedZone)
 						.frame(minWidth: 34, minHeight: 22, maxHeight: 22)
 						.background(Capsule().fill(Color(ink.opacity(0.12))))
+						.frame(maxWidth: Self.stackedZone)
 				}
 				.buttonStyle(V5StackedZoneStyle(width: Self.stackedZone, height: zone, alignment: both ? .bottom : .center))
 				.accessibilityLabel("\(labels.speed) \(label)")
@@ -537,8 +538,8 @@ private struct V5InPageContent: View {
 	/// 8 before the column, the chevron 6 before the photo
 	private var endWidth: CGFloat {
 		let more = viewModel.hasListened && hasToolbar && !chevronAfter
-		// Stacked: 3 before the touch zone, 1 after it with an end photo; 1 and 5 without
-		if stacked { return endAvatarShown(open: true) ? 3 + Self.stackedZone + 1 : 1 + Self.stackedZone + 5 }
+		// Stacked: 3 before the touch zone, 1 after it with an end photo; 1 and 13 without
+		if stacked { return endAvatarShown(open: true) ? 3 + Self.stackedZone + 1 : 1 + Self.stackedZone + 13 }
 		if endAvatarShown(open: true) { return 8 + (more ? 36 + 6 : 0) }
 		return 6 + 10 + (more ? 36 : 0)
 	}

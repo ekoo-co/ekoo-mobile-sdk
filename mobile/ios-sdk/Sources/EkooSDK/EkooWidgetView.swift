@@ -1260,9 +1260,37 @@ final class PageAppearanceProbe: UIViewController {
 		let probe = PageAppearanceProbe()
 		probe.model = model
 		page.addChild(probe)
+		// As big as the page for a bubble: UIKit then tells it when the page's bars change
+		if model.isSticky {
+			probe.view.frame = page.view.bounds
+			probe.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		}
 		page.view.addSubview(probe.view)
 		probe.didMove(toParent: page)
 		return probe
+	}
+
+	/// What covers the bottom of `window` on the screen holding `view`: the home indicator, and that screen's tab bar
+	/// or toolbar, even where the screen stops above them.
+	static func bottomInset(of view: UIView?, in window: UIWindow) -> CGFloat {
+		let bottom = window.safeAreaInsets.bottom
+		// Only a screen of a tab or navigation controller has bars: a sheet's own height is not one
+		guard let page = view.flatMap(page(containing:)), page.parent is UITabBarController || page.parent is UINavigationController,
+			let pageView = page.viewIfLoaded, pageView.window === window else {
+			return bottom
+		}
+		let pageBottom = pageView.convert(pageView.bounds, to: window).maxY - pageView.safeAreaInsets.bottom
+		return max(bottom, window.bounds.maxY - pageBottom)
+	}
+
+	override func viewSafeAreaInsetsDidChange() {
+		super.viewSafeAreaInsetsDidChange()
+		model?.onPageInsetsChange?()
+	}
+
+	override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		model?.onPageInsetsChange?()
 	}
 
 	/// Taken away while its screen is shown: that is no leaving of the screen.

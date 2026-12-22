@@ -60,6 +60,8 @@ struct V5CompactContent: View {
 		return config.variable("width") == nil ? .fit : .fixed(320)
 	}
 
+	private var fitsContent: Bool { if case .fit = width { return true } else { return false } }
+
 	@ViewBuilder
 	private var capsule: some View {
 		let open = isOpen
@@ -157,10 +159,11 @@ struct V5CompactContent: View {
 		let main = config.closedStateMainText
 		let secondary = config.closedStateSecondaryText
 		if secondary.isEmpty {
-			HStack(spacing: 10) {
+			HStack(spacing: fitsContent ? 10 : 0) {
 				if !main.isEmpty {
 					text(main, tokens.hook, tokens.effects.hookMain)
-					Spacer(minLength: 0)
+					// With a set width, the time at the end of the line; else right after the text
+					if !fitsContent, config.showDuration { Spacer(minLength: 10) }
 				}
 				time
 			}

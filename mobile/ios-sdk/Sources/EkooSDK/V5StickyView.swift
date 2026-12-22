@@ -259,6 +259,8 @@ final class V5StickyOverlay: ObservableObject {
 		host.view.backgroundColor = .clear
 		let container = V5StickyContainerView(frame: window.bounds)
 		container.hitAreas = hitAreas
+		container.anchor = anchor
+		viewModel.onPageInsetsChange = { [weak container] in container?.syncSafeArea() }
 		container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		host.view.frame = container.bounds
 		host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -294,7 +296,8 @@ private final class V5UnsafeView: @unchecked Sendable {
 /// Where the floating layer takes touches, in its window's coordinates.
 @MainActor
 final class V5StickyHitAreas: ObservableObject {
-	/// The window's safe area: the layer, out of any view controller, does not get it from SwiftUI
+	/// The window's safe area, and the tab bar or toolbar of the bubble's screen: the layer, out of any view
+	/// controller, does not get them from SwiftUI
 	@Published var safeArea = EdgeInsets()
 	var bubble: CGRect = .null
 	/// The open card; `.null` once closed
@@ -317,6 +320,8 @@ final class V5StickyHitAreas: ObservableObject {
 /// `pointerdown` outside it, and still reaches the app under it.
 final class V5StickyContainerView: UIView {
 	var hitAreas: V5StickyHitAreas?
+	/// Where the app placed the bubble: its screen's bars are kept clear
+	weak var anchor: UIView?
 
 	override func layoutSubviews() {
 		super.layoutSubviews()
@@ -328,9 +333,10 @@ final class V5StickyContainerView: UIView {
 		syncSafeArea()
 	}
 
-	private func syncSafeArea() {
+	func syncSafeArea() {
 		let insets = window?.safeAreaInsets ?? safeAreaInsets
-		let edges = EdgeInsets(top: insets.top, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
+		let bottom = window.map { PageAppearanceProbe.bottomInset(of: anchor, in: $0) } ?? insets.bottom
+		let edges = EdgeInsets(top: insets.top, leading: insets.left, bottom: bottom, trailing: insets.right)
 		if hitAreas?.safeArea != edges { hitAreas?.safeArea = edges }
 	}
 

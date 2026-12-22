@@ -310,6 +310,9 @@ final class WidgetViewModel: ObservableObject {
 		return region
 	}
 
+	/// A sticky bubble's: the bars of its screen may have changed
+	var onPageInsetsChange: (() -> Void)?
+
 	/// Follows the screen the widget is on, from one of its views: a scroll does not leave the page, another
 	/// screen pushed or presented over it does.
 	func followPage(of view: UIView) {

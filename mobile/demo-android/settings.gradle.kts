@@ -9,6 +9,7 @@ pluginManagement {
 dependencyResolutionManagement {
 	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 	repositories {
+		// First, an SDK published on this computer (see the README)
 		mavenLocal()
 		google()
 		mavenCentral()

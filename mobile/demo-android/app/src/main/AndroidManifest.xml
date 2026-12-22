@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<uses-permission android:name="android.permission.INTERNET" />
-
 	<application
-		android:label="Ekoo Demo Android"
+		android:name=".DemoApplication"
+		android:label="Ekoo Demo"
 		android:theme="@android:style/Theme.Material.Light.NoActionBar">
 		<activity
 			android:name=".MainActivity"
@@ -13,5 +12,8 @@
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
 		</activity>
+		<activity
+			android:name=".XmlProductActivity"
+			android:exported="false" />
 	</application>
 </manifest>

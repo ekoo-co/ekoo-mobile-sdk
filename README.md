@@ -87,10 +87,10 @@ The widget takes no room until it is ready, nor when the product has no audio re
 
 ## Sample apps
 
-Each one shows Ekoo's demo product, in the page and in the floating bubble.
+Each one shows Ekoo's demo product, in the page and in the floating bubble. The two native ones also have a product list and a UIKit or XML screen.
 
-- [`mobile/demo-ios`](mobile/demo-ios) (SwiftUI)
-- [`mobile/demo-android`](mobile/demo-android) (Jetpack Compose)
+- [`mobile/demo-ios`](mobile/demo-ios) (SwiftUI and UIKit)
+- [`mobile/demo-android`](mobile/demo-android) (Jetpack Compose and XML views)
 - [`mobile/demo-react-native`](mobile/demo-react-native)
 - [`mobile/demo-flutter`](mobile/demo-flutter)
 

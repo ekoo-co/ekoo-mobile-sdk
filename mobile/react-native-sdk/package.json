@@ -1,6 +1,6 @@
 {
   "name": "@ekoo/react-native-sdk",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "React Native wrapper for the Ekoo mobile SDK",
   "main": "src/index.tsx",
   "types": "src/index.tsx",

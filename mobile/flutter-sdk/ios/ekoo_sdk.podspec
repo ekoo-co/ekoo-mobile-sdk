@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'ekoo_sdk'
-  s.version          = '0.5.0'
+  s.version          = '0.5.1'
   s.summary          = 'Flutter plugin wrapper for the Ekoo mobile SDK.'
   s.description      = 'Wraps the native EkooSDK for use in Flutter applications.'
   s.homepage         = 'https://ekoo.co'

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
+### Changed
+- **Floating bubble (iOS):** it stays above the tab bar or the toolbar of its screen, in SwiftUI and in UIKit.
+- **Compact widget (iOS):** without a set width, it is as wide as its content, as on Android.
+- **Widget 5.0.0 (iOS and Android):** more room between the speed and transcript buttons and the end of the widget.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added

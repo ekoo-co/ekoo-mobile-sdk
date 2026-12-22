@@ -1,8 +1,8 @@
 PODS:
-  - ekoo_sdk (0.5.0):
-    - EkooSDK (= 0.5.0)
+  - ekoo_sdk (0.5.1):
+    - EkooSDK (= 0.5.1)
     - Flutter
-  - EkooSDK (0.5.0)
+  - EkooSDK (0.5.1)
   - Flutter (1.0.0)
 
 DEPENDENCIES:
@@ -19,8 +19,8 @@ EXTERNAL SOURCES:
     :path: Flutter
 
 SPEC CHECKSUMS:
-  ekoo_sdk: 49e62af0b435ee1d4b934c4037ad7604c3d74115
-  EkooSDK: 9529f083707a019edba3da749bc6a388a0ce76d8
+  ekoo_sdk: 02e8e4d46ec19b442feb24bd82398e25910d3b7d
+  EkooSDK: 6bf7b775844e271df9056c863c1390bd4708ee25
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
 
 PODFILE CHECKSUM: f536ff0f6c67c79d08e38b28a86bab760d853a1a

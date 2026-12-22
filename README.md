@@ -19,7 +19,7 @@ The iOS SDK has no third-party dependency.
 
 ## iOS
 
-In Xcode, **File › Add Package Dependencies…**, then `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, **Up to Next Minor Version** from `0.5.0`.
+In Xcode, **File › Add Package Dependencies…**, then `https://github.com/ekoo-co/ekoo-mobile-sdk.git`, **Up to Next Minor Version** from `0.5.1`.
 
 ```swift
 import SwiftUI
@@ -54,7 +54,7 @@ struct ProductScreen: View {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("co.ekoo:sdk:0.5.0")
+    implementation("co.ekoo:sdk:0.5.1")
 }
 ```
 
